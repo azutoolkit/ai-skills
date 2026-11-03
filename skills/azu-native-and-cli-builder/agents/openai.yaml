@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Native & CLI Builder"
+  short_description: "Build native mobile/desktop backends, Tauri apps, and CLIs"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-native-and-cli-builder to build native mobile/desktop backends, embedded Tauri/SQLite desktop apps, or Crystal CLIs with Azu."
+
+policy:
+  allow_implicit_invocation: true

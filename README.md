@@ -1,253 +1,117 @@
-<div id="top"></div>
-<!--
-*** Thanks for checking out the Best-README-Template. If you have a suggestion
-*** that would make this better, please fork the repo and create a pull request
-*** or simply open an issue with the tag "enhancement".
-*** Don't forget to give the project a star!
-*** Thanks again! Now go create something AMAZING! :D
--->
-
-
-
-<!-- PROJECT SHIELDS -->
-<!--
-*** I'm using markdown "reference style" links for readability.
-*** Reference links are enclosed in brackets [ ] instead of parentheses ( ).
-*** See the bottom of this document for the declaration of the reference variables
-*** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
-*** https://www.markdownguide.org/basic-syntax/#reference-style-links
--->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
-
+# Azu Toolkit AI Skills (`azutoolkit/ai-skills`)
 
+Official multi-agent AI skills, architectural blueprints, live GitBook documentation tools, and production guardrails for the **Crystal & Azu Toolkit Ecosystem**.
 
-<!-- PROJECT LOGO -->
-<br />
-<div align="center">
-  <a href="https://github.com/othneildrew/Best-README-Template">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
-  </a>
+Compatible out of the box with:
+- **Claude Code** (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `~/.claude/skills/`)
+- **OpenAI Codex CLI & ChatGPT Desktop/App** (`.codex-plugin/plugin.json`, `agents/openai.yaml`, `~/.codex/skills/`)
+- **ChatGPT Web Projects & Custom GPTs** (`dist/chatgpt-web-bundle/` & `dist/azutoolkit-chatgpt-skills.zip`)
+- **Google Antigravity** (`plugin.json`, `~/.gemini/config/skills/`)
+- **Cursor, Windsurf & GitHub Copilot** (`rules/AGENTS.md`)
 
-  <h3 align="center">Best-README-Template</h3>
+---
 
-  <p align="center">
-    An awesome README template to jumpstart your projects!
-    <br />
-    <a href="https://github.com/othneildrew/Best-README-Template"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/othneildrew/Best-README-Template">View Demo</a>
-    ·
-    <a href="https://github.com/othneildrew/Best-README-Template/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/othneildrew/Best-README-Template/issues">Request Feature</a>
-  </p>
-</div>
-
-
-
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
-</details>
+## 📦 Included Skills (14 Skills)
 
+### Tier 1: Ecosystem Router & Live Documentation
+| Skill | Description |
+|-------|-------------|
+| [`azutoolkit`](skills/azutoolkit/SKILL.md) | Master router across all 6 Azu libraries, Crystal concurrency/type/macro idioms, `Schema` validation & definition rules, and live GitBook documentation helper (`scripts/ask_gitbook.sh`). |
 
+### Tier 2: Core Library Skills (1:1 with Official Documentation)
+| Skill | Documentation Site | Description |
+|-------|--------------------|-------------|
+| [`azu`](skills/azu/SKILL.md) | [azutopia.gitbook.io/azu](https://azutopia.gitbook.io/azu) | Type-safe HTTP `Endpoint(Request, Response)` structs, middleware pipeline, `Azu::Auth` RBAC/scopes/MFA/challenge-response, `Azu::Spark` LiveView, `Azu::Channel` WebSockets, and OpenAPI 3.1. |
+| [`azu-cli`](skills/azu-cli/SKILL.md) | [azutopia.gitbook.io/azu-cli](https://azutopia.gitbook.io/azu-cli) | Non-interactive project scaffolding (`azu new`), code generators (`azu generate`), database migrations (`azu db:*`), OpenAPI export, and live process inspection (`--yes --ui json`). |
+| [`cql`](skills/cql/SKILL.md) | [azutopia.gitbook.io/cql](https://azutopia.gitbook.io/cql) | Crystal Query Language ORM: Active Record, Data Mapper, Repository, `select_rows` -> `Model::Row`, migrations (`auto_sync: false`), transactions, and PostgreSQL `AsyncEngine`. |
+| [`session`](skills/session/SKILL.md) | [azutopia.gitbook.io/session](https://azutopia.gitbook.io/session) | Strongly-typed `Session::Base` contracts, AES-256-GCM CookieStore, RedisStore, `ClusteredRedisStore` (L1 + Redis PubSub), circuit breaker, rotation, and `SecurityReset`. |
+| [`joobq`](skills/joobq/SKILL.md) | [azutopia.gitbook.io/joobq](https://azutopia.gitbook.io/joobq) | High-throughput Redis background jobs (`JoobQ::Job`) and `JoobQPro` (`@[JoobQ::Encrypted]`, `@[JoobQ::Secret]`, batches, outbox, and deterministic `JoobQPro::Workflows::DSL`). |
+| [`authly`](skills/authly/SKILL.md) | [azutopia.gitbook.io/authly](https://azutopia.gitbook.io/authly) | OAuth 2.0, OpenID Connect, PKCE `S256`, Refresh Token family rotation, Device Code (RFC 8628), Challenge-Response, PAR, JARM, mTLS, JWKS rotation, and social sign-in. |
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+### Tier 3: Developer & AI Agent Workflow Skills (Task-Oriented Builders)
+| Skill | Description |
+|-------|-------------|
+| [`azu-webapp-builder`](skills/azu-webapp-builder/SKILL.md) | Build full-stack server-rendered Crinja (Jinja2) + daisyUI web apps and real-time `Azu::Spark::Component` LiveViews with CSRF and session flash support. |
+| [`azu-api-and-spa-builder`](skills/azu-api-and-spa-builder/SKILL.md) | Build contract-first JSON REST APIs, OpenAPI 3.1 specs, WebSocket streams, `StaticUi` SPA hosting, and Nuxt/Vue/React dual-driver frontends (`contract.ts` + `liveDriver` + `mockDriver`). |
+| [`azu-native-and-cli-builder`](skills/azu-native-and-cli-builder/SKILL.md) | Build native mobile/desktop backends (PKCE, Device Code, Ed25519 Challenge-Response), embedded single-binary Tauri/WebView + local Azu + SQLite desktop apps, and Crystal CLIs. |
+| [`azu-workflow-and-jobs-architect`](skills/azu-workflow-and-jobs-architect/SKILL.md) | Architect idempotent background jobs, CQL-to-Redis transactional outboxes, distributed sagas (`compensate:`), human-in-the-loop signals (`wait_for`), and replay tests. |
+| [`azu-auth-and-multitenancy`](skills/azu-auth-and-multitenancy/SKILL.md) | Implement 3-layer authorization (`scope ▷ endpoint ▷ call-site`), hierarchical RBAC, Authly OIDC/FAPI 2.0, MFA/hardware key step-up, `pg_advisory_xact_lock` tenancy, and `audit!`. |
+| [`azu-testing-and-verification`](skills/azu-testing-and-verification/SKILL.md) | Write fast socket-free `Azu::Testing::Client` specs, `Azu::Clock::Fake` time-travel tests, Golden OpenAPI contract snapshots, and zero-allocation `Benchmark.memory` tests. |
+| [`azu-production-ops`](skills/azu-production-ops/SKILL.md) | Harden, containerize, deploy, and monitor production Azu services: `check_boot` secret files (`*_FILE`), graceful shutdown ordering, Redis leader leases, Dockerfiles, and Prometheus `/metrics`. |
 
-[![Product Name Screen Shot][product-screenshot]](https://example.com)
+---
 
-There are many great README templates available on GitHub; however, I didn't find one that really suited my needs so I created this enhanced one. I want to create a README template so amazing that it'll be the last one you ever need -- I think this is it.
+## 🚀 Quick Installation
 
-Here's why:
-* Your time should be focused on creating something amazing. A project that solves a problem and helps others
-* You shouldn't be doing the same tasks over and over like creating a README from scratch
-* You should implement DRY principles to the rest of your life :smile:
+### Option 1: Install for All Local Agents (Claude Code, OpenAI Codex/ChatGPT & Antigravity)
 
-Of course, no one template will serve all projects since your needs may be different. So I'll be adding more in the near future. You may also suggest changes by forking this repo and creating a pull request or opening an issue. Thanks to all the people have contributed to expanding this template!
+```bash
+git clone https://github.com/azutoolkit/ai-skills.git
+cd ai-skills
+bash scripts/install.sh --target all
+```
 
-Use the `BLANK_README.md` to get started.
+You can also target a single agent or copy files instead of symlinking:
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+```bash
+bash scripts/install.sh --target claude       # -> ~/.claude/skills/
+bash scripts/install.sh --target codex        # -> ~/.codex/skills/
+bash scripts/install.sh --target antigravity  # -> ~/.gemini/config/skills/
+bash scripts/install.sh --target all --copy   # Copy directories instead of symlinks
+```
 
+### Option 2: Claude Code Plugin Marketplace
 
+Inside Claude Code:
 
-### Built With
+```text
+/plugin marketplace add azutoolkit/ai-skills
+/plugin install azutoolkit@azutoolkit-ai-skills
+```
 
-This section should list any major frameworks/libraries used to bootstrap your project. Leave any add-ons/plugins for the acknowledgements section. Here are a few examples.
+### Option 3: ChatGPT Web Projects & Custom GPTs
 
-* [Next.js](https://nextjs.org/)
-* [React.js](https://reactjs.org/)
-* [Vue.js](https://vuejs.org/)
-* [Angular](https://angular.io/)
-* [Svelte](https://svelte.dev/)
-* [Laravel](https://laravel.com)
-* [Bootstrap](https://getbootstrap.com)
-* [JQuery](https://jquery.com)
+ChatGPT Web Projects and Custom GPTs support up to 20 uploaded Knowledge files. We pre-compile all 14 skills and their reference manuals into **6 consolidated Knowledge files** in [`dist/chatgpt-web-bundle/`](dist/chatgpt-web-bundle/):
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+1. Copy the instructions from [`dist/chatgpt-web-bundle/CHATGPT_INSTRUCTIONS.md`](dist/chatgpt-web-bundle/CHATGPT_INSTRUCTIONS.md) into your **ChatGPT Project Instructions** or **Custom GPT Instructions**.
+2. Upload the 6 numbered Markdown files (`01-AZUTOOLKIT-CORE-AND-CLI.md` through `06-TESTING-AND-PRODUCTION-OPS.md`) from `dist/chatgpt-web-bundle/` into your Project Files / Knowledge.
+3. Alternatively, upload [`dist/azutoolkit-chatgpt-skills.zip`](dist/azutoolkit-chatgpt-skills.zip) in Code Interpreter sessions.
 
+### Option 4: Project-Level `AGENTS.md` / `CLAUDE.md` Guardrails
 
+Copy [`rules/AGENTS.md`](rules/AGENTS.md) into the root of any Crystal/Azu repository as `AGENTS.md` (and symlink `CLAUDE.md -> AGENTS.md`) so every coding agent enforces the 29 production Azu Toolkit guardrails automatically.
 
-<!-- GETTING STARTED -->
-## Getting Started
+---
 
-This is an example of how you may give instructions on setting up your project locally.
-To get a local copy up and running follow these simple example steps.
+## 🔍 Live GitBook Documentation Helper
 
-### Prerequisites
+Every skill includes offline sitemaps (`references/llms-sitemap.md`), and [`skills/azutoolkit/scripts/ask_gitbook.sh`](skills/azutoolkit/scripts/ask_gitbook.sh) lets agents fetch live Markdown pages or query the GitBook AI engine directly:
 
-This is an example of how to list things you need to use the software and how to install them.
-* npm
-  ```sh
-  npm install npm@latest -g
-  ```
+```bash
+# Query any of the 6 GitBook sites (azu, azu-cli, cql, session, joobq, authly)
+bash skills/azutoolkit/scripts/ask_gitbook.sh azu --ask "How do I use require_challenge_response! on an endpoint?"
 
-### Installation
+# Fetch the live llms.txt index
+bash skills/azutoolkit/scripts/ask_gitbook.sh cql --sitemap
 
-_Below is an example of how you can instruct your audience on installing and setting up your app. This template doesn't rely on any external dependencies or services._
+# Fetch a raw Markdown documentation page
+bash skills/azutoolkit/scripts/ask_gitbook.sh authly --page reference/fapi-compliance
+```
 
-1. Get a free API Key at [https://example.com](https://example.com)
-2. Clone the repo
-   ```sh
-   git clone https://github.com/your_username_/Project-Name.git
-   ```
-3. Install NPM packages
-   ```sh
-   npm install
-   ```
-4. Enter your API in `config.js`
-   ```js
-   const API_KEY = 'ENTER YOUR API';
-   ```
+---
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+## 🛠️ Validation & Building Bundles
 
+```bash
+# Validate all 14 skills (SKILL.md frontmatter, links, agents/openai.yaml) and plugin manifests
+python3 scripts/validate.py
 
+# Rebuild dist/chatgpt-web-bundle/ and dist/azutoolkit-chatgpt-skills.zip
+python3 scripts/build_chatgpt_bundle.py
+```
 
-<!-- USAGE EXAMPLES -->
-## Usage
+---
 
-Use this space to show useful examples of how a project can be used. Additional screenshots, code examples and demos work well in this space. You may also link to more resources.
+## 📄 License
 
-_For more examples, please refer to the [Documentation](https://example.com)_
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- ROADMAP -->
-## Roadmap
-
-- [x] Add Changelog
-- [x] Add back to top links
-- [ ] Add Additional Templates w/ Examples
-- [ ] Add "components" document to easily copy & paste sections of the readme
-- [ ] Multi-language Support
-    - [ ] Chinese
-    - [ ] Spanish
-
-See the [open issues](https://github.com/othneildrew/Best-README-Template/issues) for a full list of proposed features (and known issues).
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- CONTRIBUTING -->
-## Contributing
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
-Don't forget to give the project a star! Thanks again!
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- LICENSE -->
-## License
-
-Distributed under the MIT License. See `LICENSE.txt` for more information.
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- CONTACT -->
-## Contact
-
-Your Name - [@your_twitter](https://twitter.com/your_username) - email@example.com
-
-Project Link: [https://github.com/your_username/repo_name](https://github.com/your_username/repo_name)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- ACKNOWLEDGMENTS -->
-## Acknowledgments
-
-Use this space to list resources you find helpful and would like to give credit to. I've included a few of my favorites to kick things off!
-
-* [Choose an Open Source License](https://choosealicense.com)
-* [GitHub Emoji Cheat Sheet](https://www.webpagefx.com/tools/emoji-cheat-sheet)
-* [Malven's Flexbox Cheatsheet](https://flexbox.malven.co/)
-* [Malven's Grid Cheatsheet](https://grid.malven.co/)
-* [Img Shields](https://shields.io)
-* [GitHub Pages](https://pages.github.com)
-* [Font Awesome](https://fontawesome.com)
-* [React Icons](https://react-icons.github.io/react-icons/search)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/othneildrew/Best-README-Template.svg?style=for-the-badge
-[contributors-url]: https://github.com/othneildrew/Best-README-Template/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/othneildrew/Best-README-Template.svg?style=for-the-badge
-[forks-url]: https://github.com/othneildrew/Best-README-Template/network/members
-[stars-shield]: https://img.shields.io/github/stars/othneildrew/Best-README-Template.svg?style=for-the-badge
-[stars-url]: https://github.com/othneildrew/Best-README-Template/stargazers
-[issues-shield]: https://img.shields.io/github/issues/othneildrew/Best-README-Template.svg?style=for-the-badge
-[issues-url]: https://github.com/othneildrew/Best-README-Template/issues
-[license-shield]: https://img.shields.io/github/license/othneildrew/Best-README-Template.svg?style=for-the-badge
-[license-url]: https://github.com/othneildrew/Best-README-Template/blob/master/LICENSE.txt
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
-[linkedin-url]: https://linkedin.com/in/othneildrew
-[product-screenshot]: images/screenshot.png
+Distributed under the MIT License. See [`LICENSE.txt`](LICENSE.txt) for more information.

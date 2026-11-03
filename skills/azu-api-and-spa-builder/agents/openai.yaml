@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu API & SPA Builder"
+  short_description: "Build contract-first Azu JSON APIs and Nuxt/Vue/React SPAs"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-api-and-spa-builder to build a typed Azu JSON REST API, OpenAPI 3.1 contract, WebSocket channel, and Nuxt/Vue/React SPA."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,8 @@
+interface:
+  display_name: "Authly OAuth 2.0 & OIDC"
+  short_description: "Authly OAuth 2.0, OIDC, PKCE, PAR, JARM, mTLS, and JWKS"
+  brand_color: "#2563EB"
+  default_prompt: "Use $authly to configure OAuth 2.0, OpenID Connect, PKCE, Device Code, Challenge-Response, PAR/JARM/mTLS, and JWKS token flows in Crystal."
+
+policy:
+  allow_implicit_invocation: true

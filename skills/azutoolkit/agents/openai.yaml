@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Toolkit Core & Guardrails"
+  short_description: "Azu Toolkit idioms, Schema validation, and guardrails"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azutoolkit to review or architect this Crystal application following Azu Toolkit idioms and production guardrails."
+
+policy:
+  allow_implicit_invocation: true

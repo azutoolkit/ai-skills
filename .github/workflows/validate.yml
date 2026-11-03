@@ -1,0 +1,41 @@
+name: Validate AI Skills & Build ChatGPT Bundle
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate Skills & Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Validate all 14 skills and plugin manifests
+        run: python3 scripts/validate.py
+
+      - name: Build ChatGPT Web Bundle and verify sync
+        run: |
+          python3 scripts/build_chatgpt_bundle.py
+          git status --porcelain dist/chatgpt-web-bundle
+          if [[ -n "$(git status --porcelain dist/chatgpt-web-bundle)" ]]; then
+            echo "Error: dist/chatgpt-web-bundle is out of sync. Run python3 scripts/build_chatgpt_bundle.py and commit."
+            exit 1
+          fi
+
+      - name: Test multi-agent installer script
+        run: |
+          bash scripts/install.sh --target all
+          test -L "$HOME/.claude/skills/azutoolkit"
+          test -L "$HOME/.codex/skills/azutoolkit"
+          test -L "$HOME/.gemini/config/skills/azutoolkit"

@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Web & API Framework"
+  short_description: "Build and secure Azu web apps, APIs, OpenAPI, and Spark"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu to build or update an Azu endpoint, router configuration, authentication rule, or Spark live component."
+
+policy:
+  allow_implicit_invocation: true

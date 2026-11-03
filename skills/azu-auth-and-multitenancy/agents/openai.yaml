@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Auth & Multi-Tenancy"
+  short_description: "Implement RBAC, Authly OIDC/MFA step-up, and tenancy"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-auth-and-multitenancy to implement hierarchical RBAC, Authly OAuth2/OIDC, MFA step-up, session revocation, and multi-tenant isolation."
+
+policy:
+  allow_implicit_invocation: true

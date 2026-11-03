@@ -1,0 +1,8 @@
+interface:
+  display_name: "CQL ORM & PostgreSQL Driver"
+  short_description: "CQL ORM models, typed queries, migrations, and Postgres"
+  brand_color: "#2563EB"
+  default_prompt: "Use $cql to define a CQL schema, struct model, type-safe query, or database migration."
+
+policy:
+  allow_implicit_invocation: true

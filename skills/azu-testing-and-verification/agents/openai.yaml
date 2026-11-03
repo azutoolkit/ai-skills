@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Testing & Verification"
+  short_description: "Write fast Azu specs, golden contract tests, and benchmarks"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-testing-and-verification to write socket-free Azu HTTP/WebSocket specs, golden OpenAPI contract tests, and CQL/JoobQ integration specs."
+
+policy:
+  allow_implicit_invocation: true

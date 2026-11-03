@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Web App Builder"
+  short_description: "Build full-stack Crinja, daisyUI, and Spark LiveView apps"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-webapp-builder to build a full-stack Azu web application with Crinja templates, daisyUI, Session CSRF protection, and Azu::Spark LiveView components."
+
+policy:
+  allow_implicit_invocation: true

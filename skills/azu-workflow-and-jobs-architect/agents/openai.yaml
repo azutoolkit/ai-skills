@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Workflows & Jobs Architect"
+  short_description: "Architect idempotent jobs, outboxes, sagas, and workflows"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-workflow-and-jobs-architect to design idempotent JoobQ jobs, CQL transactional outboxes, and JoobQ Pro durable workflows and sagas."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Production Ops & Deployment"
+  short_description: "Harden, deploy, scale, and monitor production Azu apps"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-production-ops to configure production boot checks, graceful shutdown, Docker/Kubernetes/Fly.io deployment, and observability for Azu."
+
+policy:
+  allow_implicit_invocation: true

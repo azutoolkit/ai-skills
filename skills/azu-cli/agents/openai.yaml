@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu CLI & Code Generators"
+  short_description: "Scaffold, run, migrate, and inspect Azu apps via CLI"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-cli to scaffold an Azu project, generate resources, manage CQL migrations, or inspect routes and configuration."
+
+policy:
+  allow_implicit_invocation: true

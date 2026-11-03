@@ -1,0 +1,8 @@
+interface:
+  display_name: "JoobQ & JoobQPro Workflows"
+  short_description: "JoobQ background jobs and JoobQPro durable workflows"
+  brand_color: "#2563EB"
+  default_prompt: "Use $joobq to create an idempotent JoobQ background job, configure queues, or author a JoobQPro durable workflow."
+
+policy:
+  allow_implicit_invocation: true

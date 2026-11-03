@@ -1,0 +1,43 @@
+{
+  "name": "azutoolkit",
+  "version": "1.0.0",
+  "description": "14 cross-agent AI skills and production guardrails for building Crystal web apps, APIs, LiveViews, native apps, CLIs, CQL databases, Authly OAuth2/OIDC providers, encrypted sessions, and JoobQ/JoobQPro durable workflows.",
+  "author": {
+    "name": "Azu Toolkit",
+    "email": "elias@azutoolkit.org",
+    "url": "https://github.com/azutoolkit"
+  },
+  "homepage": "https://azutopia.gitbook.io/azu",
+  "repository": "https://github.com/azutoolkit/ai-skills",
+  "license": "MIT",
+  "keywords": [
+    "crystal",
+    "azu",
+    "azu-cli",
+    "cql",
+    "joobq",
+    "joobq-pro",
+    "authly",
+    "session",
+    "schema"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Azu Toolkit AI Skills",
+    "shortDescription": "Crystal & Azu Toolkit Full-Stack Skills",
+    "longDescription": "Equip Codex, Claude Code, ChatGPT, and Antigravity with 14 specialized skills covering Azu web/APIs, Azu CLI, CQL ORM, Session, JoobQ/JoobQPro workflows, Authly OAuth2/OIDC, and full-stack application building.",
+    "developerName": "Azu Toolkit",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://azutopia.gitbook.io/azu",
+    "defaultPrompt": [
+      "Build a new Azu full-stack web app with Spark live components and CQL migrations",
+      "Create an authenticated Azu JSON API endpoint with RBAC, OpenAPI 3.1 metadata, and specs",
+      "Design a durable JoobQPro workflow with saga compensation and shielded cleanup scopes"
+    ],
+    "brandColor": "#2563EB"
+  }
+}
