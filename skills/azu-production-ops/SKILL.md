@@ -4,7 +4,7 @@ description: Harden, deploy, scale, and monitor production Azu Toolkit applicati
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu Production Operations, Deployment & Observability (`azu-production-ops`)
@@ -79,16 +79,17 @@ In multi-replica deployments, background loops like Outbox Relays, Retention Pru
 ## 5. Live Diagnostics with `azu` CLI
 
 ```bash
-# Validate environment, shards, DB connectivity, and configuration
-azu doctor --ui json
+# Validate environment, shards, DB connectivity, and configuration (one JSON document)
+azu doctor --json
 
-# Inspect live running Azu process routes, memory, fibers, and config
-azu connect --url http://localhost:4000 --ui json
-
-# Check JoobQ worker health, queue depths, and dead-letter queues
-azu joobq status --ui json
-azu joobq queues --ui json
+# Queue depths, workers and dead letters, as data
+azu jobs:status --json
+azu jobs:dlq --json
 ```
+
+For a person at a terminal, `azu connect --ssh monitor@production --snapshot /run/azu/monitor.json` is a read-only
+production HUD over SSH and `azu joobq` the queue, workflow and dead-letter dashboard. Both need an interactive
+terminal: do not start them from a script or an agent.
 
 ---
 

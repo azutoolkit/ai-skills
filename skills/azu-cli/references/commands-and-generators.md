@@ -3,9 +3,9 @@
 ## 1. `azu new <name>` Options
 
 ```bash
-azu new blog --type web --db sqlite --yes --ui json
-azu new shop --api --db postgresql --docker --yes --ui json
-azu new tool --type cli --yes --ui json
+azu new blog --type web --db sqlite --yes --json
+azu new shop --api --db postgresql --docker --yes --json
+azu new tool --type cli --yes --json
 ```
 
 | Flag | Values / Default | Notes |
@@ -18,7 +18,9 @@ azu new tool --type cli --yes --ui json
 | `--joobq` / `--no-joobq` | `on` (default for `web`/`api`) | Includes JoobQ background job setup |
 | `--module MODULE` | PascalCase of `<name>` | Root Crystal module name |
 | `--yes` | `off` | Skip interactive prompts |
-| `--ui MODE` | `rich`, `plain`, `json` | Also controlled by `AZU_UI`, `NO_COLOR`, `CI` |
+| `--json` | `off` | One JSON document on stdout (implies the defaults, like `--yes`) |
+| `--no-agents` | `off` | Skip `AGENTS.md` and `CLAUDE.md` (written by default) |
+| `--ui MODE` | `rich`, `plain`, `json` | `json` is an NDJSON progress stream; also controlled by `AZU_UI`, `NO_COLOR`, `CI` |
 
 ### `.env` Loading Precedence
 Loaded before every command except `new`, `init`, `help`, `version`, and `completion` (highest priority first):
@@ -50,8 +52,10 @@ Every generator accepts `--dry-run` (preview files/diffs without writing), `--ch
 | `middleware` | `azu g middleware RateLimit` | `HTTP::Handler` skeleton in `src/middleware/` |
 | `auth` | `azu g auth` | Sign-up, sign-in, sign-out, protected account page, encrypted session cookie, and login throttle |
 | `channel` | `azu g channel chat` | `Azu::Channel` WebSocket endpoint |
-| `mailer` | `azu g mailer welcome user_email:string` | Carbon mailer + optional JoobQ delivery job |
-| `joobq` | `azu g joobq email_delivery recipient:string` | Typed `JoobQ::Job` struct and queue wiring |
+| `mailer` | `azu g mailer User welcome password_reset` | `Azu::Mailer` with a method and Jinja templates per email, `src/initializers/mail.cr` (needs `azu/mail`, azu 1.6+) |
+| `feature` | `azu g feature new_checkout --percentage 10` | A flag defined in `src/initializers/features.cr` (needs `azu/features`, azu 1.6+) |
+| `job` | `azu g job EmailNotification user_id:int32 template:string` | A typed `JoobQ::Job` struct |
+| `joobq` | `azu g joobq [--redis URL] [--queue NAME] [--workers N]` | JoobQ setup: initializer, configuration, worker |
 
 ### Spark Generator Constraints (`azu g spark` & `--spark`)
 - Supported field types for `spark` / `--spark` are **required scalars**: `string`, `text`, `email`, `url`, `int32`/`integer`, `int64`, `float32`, `float64`/`float`, and `bool`/`boolean`.

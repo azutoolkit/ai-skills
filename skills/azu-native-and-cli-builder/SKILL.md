@@ -4,7 +4,7 @@ description: Build native mobile and desktop backends, embedded single-binary de
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu Native Mobile, Desktop & CLI Builder (`azu-native-and-cli-builder`)
@@ -38,7 +38,7 @@ Export the OpenAPI 3.1 contract so Swift, Kotlin, Dart/Flutter, or Rust clients 
 
 ```bash
 # Export OpenAPI 3.1 JSON spec
-azu openapi:export --output openapi/openapi.v1.json --ui json
+azu openapi:export --output openapi/openapi.v1.json --json
 
 # Example: Generate Swift or Kotlin client SDKs from openapi/openapi.v1.json
 # openapi-generator-cli generate -i openapi/openapi.v1.json -g swift5 -o sdks/ios
@@ -66,7 +66,7 @@ When building a local-first desktop app with Tauri or native `webview`, compile 
 ### 3.1 Scaffolding a Native CLI Project
 
 ```bash
-azu new my_cli --type cli --yes --ui json
+azu new my_cli --type cli --yes --json
 cd my_cli
 ```
 
