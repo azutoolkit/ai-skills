@@ -1,6 +1,6 @@
 # Azu Toolkit AI Skills (`azutoolkit/ai-skills`)
 
-Official multi-agent AI skills, architectural blueprints, live GitBook documentation tools, and production guardrails for the **Crystal & Azu Toolkit Ecosystem**.
+Official multi-agent AI skills, architectural blueprints, documentation indexes generated from each project's repository, and production guardrails for the **Crystal & Azu Toolkit Ecosystem**.
 
 Compatible out of the box with:
 - **Claude Code** (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `~/.claude/skills/`)
@@ -16,17 +16,17 @@ Compatible out of the box with:
 ### Tier 1: Ecosystem Router & Live Documentation
 | Skill | Description |
 |-------|-------------|
-| [`azutoolkit`](skills/azutoolkit/SKILL.md) | Master router across all 6 Azu libraries, Crystal concurrency/type/macro idioms, `Schema` validation & definition rules, and live GitBook documentation helper (`scripts/ask_gitbook.sh`). |
+| [`azutoolkit`](skills/azutoolkit/SKILL.md) | Master router across all 6 Azu libraries, Crystal concurrency/type/macro idioms, `Schema` validation & definition rules, and the documentation reader (`scripts/read_docs.sh`). |
 
 ### Tier 2: Core Library Skills (1:1 with Official Documentation)
 | Skill | Documentation Site | Description |
 |-------|--------------------|-------------|
-| [`azu`](skills/azu/SKILL.md) | [azutopia.gitbook.io/azu](https://azutopia.gitbook.io/azu) | Type-safe HTTP `Endpoint(Request, Response)` structs, middleware pipeline, `Azu::Auth` RBAC/scopes/MFA/challenge-response, `Azu::Spark` LiveView, `Azu::Channel` WebSockets, and OpenAPI 3.1. |
-| [`azu-cli`](skills/azu-cli/SKILL.md) | [azutopia.gitbook.io/azu-cli](https://azutopia.gitbook.io/azu-cli) | Non-interactive project scaffolding (`azu new`), code generators (`azu generate`), database migrations (`azu db:*`), OpenAPI export, and live process inspection (`--yes --ui json`). |
-| [`cql`](skills/cql/SKILL.md) | [azutopia.gitbook.io/cql](https://azutopia.gitbook.io/cql) | Crystal Query Language ORM: Active Record, Data Mapper, Repository, `select_rows` -> `Model::Row`, migrations (`auto_sync: false`), transactions, and PostgreSQL `AsyncEngine`. |
-| [`session`](skills/session/SKILL.md) | [azutopia.gitbook.io/session](https://azutopia.gitbook.io/session) | Strongly-typed `Session::Base` contracts, AES-256-GCM CookieStore, RedisStore, `ClusteredRedisStore` (L1 + Redis PubSub), circuit breaker, rotation, and `SecurityReset`. |
-| [`joobq`](skills/joobq/SKILL.md) | [azutopia.gitbook.io/joobq](https://azutopia.gitbook.io/joobq) | High-throughput Redis background jobs (`JoobQ::Job`) and `JoobQPro` (`@[JoobQ::Encrypted]`, `@[JoobQ::Secret]`, batches, outbox, and deterministic `JoobQPro::Workflows::DSL`). |
-| [`authly`](skills/authly/SKILL.md) | [azutopia.gitbook.io/authly](https://azutopia.gitbook.io/authly) | OAuth 2.0, OpenID Connect, PKCE `S256`, Refresh Token family rotation, Device Code (RFC 8628), Challenge-Response, PAR, JARM, mTLS, JWKS rotation, and social sign-in. |
+| [`azu`](skills/azu/SKILL.md) | [azutoolkit.org/docs/azu](https://azutoolkit.org/docs/azu/) | Type-safe HTTP `Endpoint(Request, Response)` structs, middleware pipeline, `Azu::Auth` RBAC/scopes/MFA/challenge-response, `Azu::Spark` LiveView, `Azu::Channel` WebSockets, and OpenAPI 3.1. |
+| [`azu-cli`](skills/azu-cli/SKILL.md) | [azutoolkit.org/docs/cli](https://azutoolkit.org/docs/cli/) | Non-interactive project scaffolding (`azu new`), code generators (`azu generate`), database migrations (`azu db:*`), OpenAPI export, and live process inspection (`--yes --ui json`). |
+| [`cql`](skills/cql/SKILL.md) | [azutoolkit.org/docs/cql](https://azutoolkit.org/docs/cql/) | Crystal Query Language ORM: Active Record, Data Mapper, Repository, `select_rows` -> `Model::Row`, migrations (`auto_sync: false`), transactions, and PostgreSQL `AsyncEngine`. |
+| [`session`](skills/session/SKILL.md) | [azutoolkit.org/docs/session](https://azutoolkit.org/docs/session/) | Strongly-typed `Session::Base` contracts, AES-256-GCM CookieStore, RedisStore, `ClusteredRedisStore` (L1 + Redis PubSub), circuit breaker, rotation, and `SecurityReset`. |
+| [`joobq`](skills/joobq/SKILL.md) | [azutoolkit.org/docs/joobq](https://azutoolkit.org/docs/joobq/) | High-throughput Redis background jobs (`JoobQ::Job`) and `JoobQPro` (`@[JoobQ::Encrypted]`, `@[JoobQ::Secret]`, batches, outbox, and deterministic `JoobQPro::Workflows::DSL`). |
+| [`authly`](skills/authly/SKILL.md) | [azutoolkit.org/docs/authly](https://azutoolkit.org/docs/authly/) | OAuth 2.0, OpenID Connect, PKCE `S256`, Refresh Token family rotation, Device Code (RFC 8628), Challenge-Response, PAR, JARM, mTLS, JWKS rotation, and social sign-in. |
 
 ### Tier 3: Developer & AI Agent Workflow Skills (Task-Oriented Builders)
 | Skill | Description |
@@ -83,20 +83,24 @@ Copy [`rules/AGENTS.md`](rules/AGENTS.md) into the root of any Crystal/Azu repos
 
 ---
 
-## 🔍 Live GitBook Documentation Helper
+## 🔍 Documentation, From Each Repository
 
-Every skill includes offline sitemaps (`references/llms-sitemap.md`), and [`skills/azutoolkit/scripts/ask_gitbook.sh`](skills/azutoolkit/scripts/ask_gitbook.sh) lets agents fetch live Markdown pages or query the GitBook AI engine directly:
+Each project's documentation lives in its own repository (`docs/` and `docs/SUMMARY.md`) and is published at
+[azutoolkit.org/docs](https://azutoolkit.org/docs/). Every library skill has a `references/docs-index.md` generated
+from that repository: one entry per page, with its portal address and its `docs/` path, which in a project is
+`lib/<shard>/docs/<page>.md` at the installed version.
 
 ```bash
-# Query any of the 6 GitBook sites (azu, azu-cli, cql, session, joobq, authly)
-bash skills/azutoolkit/scripts/ask_gitbook.sh azu --ask "How do I use require_challenge_response! on an endpoint?"
+# The page index of a project
+bash skills/azutoolkit/scripts/read_docs.sh cql
 
-# Fetch the live llms.txt index
-bash skills/azutoolkit/scripts/ask_gitbook.sh cql --sitemap
-
-# Fetch a raw Markdown documentation page
-bash skills/azutoolkit/scripts/ask_gitbook.sh authly --page reference/fapi-compliance
+# One page: from lib/<shard>/docs/ when the current project has it installed, else from the repository
+bash skills/azutoolkit/scripts/read_docs.sh azu docs/reference/api/mcp.md
 ```
+
+The indexes are regenerated with `python3 scripts/sync_docs.py` (it clones the six repositories, or reads
+`DOCS_SOURCES=<dir>`). CI runs `python3 scripts/sync_docs.py --check` on every push and nightly, and fails when an index
+is out of date.
 
 ---
 

@@ -15,7 +15,7 @@ metadata:
 The `session` shard provides strongly-typed, fiber-isolated, encrypted (`AES-256-CBC`) and signed (`HMAC-SHA256`) session management across Cookie, Memory, Redis, and Clustered Redis (L1 in-memory LRU + Redis Pub/Sub invalidation) backends.
 
 - **Stores, Clustering, Encryption, Resilience & Middleware Reference**: Read [references/stores-and-security.md](./references/stores-and-security.md).
-- **Complete GitBook `.md` Sitemap & Live `?ask=` Querying**: Read [references/llms-sitemap.md](./references/llms-sitemap.md).
+- **Every documentation page**, generated from the repository's `docs/`: read [references/docs-index.md](./references/docs-index.md). Each entry links the page on https://azutoolkit.org/docs/ and names its `docs/` path, which is in `lib/session/docs/` of a project at the installed version.
 
 ---
 

@@ -16,7 +16,7 @@ CQL (`lib/cql`) is a multi-adapter (`Postgres`, `CockroachDB`, `SQLite`, `MySql`
 
 - **Models, Query DSL, Associations, Validations & Migrations**: Read [references/models-queries-migrations.md](./references/models-queries-migrations.md).
 - **Native PostgreSQL Driver, `AsyncEngine`, `StatementCache`, Streaming, Pipelining & `COPY`**: Read [references/postgres-async-engine.md](./references/postgres-async-engine.md).
-- **Complete GitBook `.md` Sitemap & Live `?ask=` Querying**: Read [references/llms-sitemap.md](./references/llms-sitemap.md).
+- **Every documentation page**, generated from the repository's `docs/`: read [references/docs-index.md](./references/docs-index.md). Each entry links the page on https://azutoolkit.org/docs/ and names its `docs/` path, which is in `lib/cql/docs/` of a project at the installed version.
 
 ---
 

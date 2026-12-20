@@ -15,7 +15,7 @@ metadata:
 This skill synthesizes the cross-stack architecture, Crystal language idioms, `Schema` coercion/validation library, and production guardrails across the Azu Toolkit ecosystem (`azu`, `azu-cli`, `cql`, `authly`, `session`, `schema`, `joobq`, `joobq_pro`).
 
 - For `Schema::Definition` and `Schema::Validation` details, annotations, predicates, and deep Crystal idioms, read [references/schema-and-idioms.md](./references/schema-and-idioms.md).
-- To query any of the 6 official Azu Toolkit GitBook documentation sites (`azu`, `azu-cli`, `cql`, `session`, `joobq`, `authly`) dynamically or fetch any `.md` page, run [scripts/ask_gitbook.sh](./scripts/ask_gitbook.sh).
+- To read any page of the six projects' documentation (`azu`, `azu-cli`, `cql`, `joobq`, `authly`, `session`), run [scripts/read_docs.sh](./scripts/read_docs.sh): `read_docs.sh <project>` prints the page index, `read_docs.sh <project> docs/<page>.md` the page (from `lib/<shard>/docs/` when the project has it installed, else from the repository). The same pages are published at https://azutoolkit.org/docs/.
 
 ## The Installed Docs Win
 

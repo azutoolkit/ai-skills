@@ -15,7 +15,7 @@ metadata:
 `Authly` (`lib/authly`) is a production OAuth 2.0, OpenID Connect (OIDC), and FAPI 2.0 authorization and resource server library for Crystal with first-class `Azu` integration (`config.auth.authly` and `router.mount_authly`).
 
 - **Grants, Custom Store Interfaces (`AuthorizableClient`, `AuthorizableOwner`, `TokenStore`, `ChallengeStore`), FAPI & JWKS Reference**: Read [references/grants-stores-and-fapi.md](./references/grants-stores-and-fapi.md).
-- **Complete GitBook `.md` Sitemap & Live `?ask=` Querying**: Read [references/llms-sitemap.md](./references/llms-sitemap.md).
+- **Every documentation page**, generated from the repository's `docs/`: read [references/docs-index.md](./references/docs-index.md). Each entry links the page on https://azutoolkit.org/docs/ and names its `docs/` path, which is in `lib/authly/docs/` of a project at the installed version.
 
 ---
 

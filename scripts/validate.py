@@ -220,9 +220,33 @@ def validate_skill(skill_dir: Path) -> list[str]:
     return errors
 
 
+# Skills whose docs index is generated from the project's repository by scripts/sync_docs.py.
+LIBRARY_SKILLS = ["azu", "azu-cli", "cql", "joobq", "authly", "session"]
+# The GitBook sites are retired: the docs are published at https://azutoolkit.org/docs/.
+RETIRED_DOCS = re.compile(r"https?://(?:[a-z0-9-]+\.)*gitbook\.io|https?://docs\.joobq\.io")
+
+
+def validate_docs_sources() -> list[str]:
+    errors = []
+    for skill in LIBRARY_SKILLS:
+        if not (SKILLS_DIR / skill / "references" / "docs-index.md").is_file():
+            errors.append(f"[{skill}] Missing references/docs-index.md (run python3 scripts/sync_docs.py)")
+    for path in sorted(REPO_ROOT.rglob("*")):
+        relative = path.relative_to(REPO_ROOT)
+        if not path.is_file() or relative.parts[0] in {".git", "dist"} or path.name == "CHANGELOG.md":
+            continue
+        if path.suffix not in {".md", ".json", ".py", ".sh", ".yaml", ".yml"}:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if RETIRED_DOCS.search(line) and "RETIRED_DOCS" not in line and "GITBOOK_LINK" not in line:
+                errors.append(f"{relative}:{number}: links the retired GitBook docs; use https://azutoolkit.org/docs/")
+    return errors
+
+
 def main() -> int:
     all_errors: list[str] = []
     all_errors.extend(validate_json_manifests())
+    all_errors.extend(validate_docs_sources())
 
     actual_skills = sorted(p.name for p in SKILLS_DIR.iterdir() if p.is_dir())
     missing = set(EXPECTED_SKILLS) - set(actual_skills)
