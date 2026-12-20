@@ -32,7 +32,7 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
    (`db:drop`, `db:reset`, `db:rollback`, `session:clear`) only when the change is intended; without a terminal and
    without `--yes` they end with exit code 2. Use `--dry-run` first where it exists, and `--check` on generators to
    type-check the project with the generated files before they are written.
-4. **Finish with `azu verify --json`**: format, type check, lint (when ameba is installed) and specs, stopping at the
+4. **Finish with `azu verify --json`** (azu CLI v0.1.76 or later): format, type check, lint (when ameba is installed) and specs, stopping at the
    first failure. `failed_step` names the step and that step carries the files, the compiler's file/line/message,
    the lint issues or the failing examples. Then `shards build`.
 5. **Use `azu version` and `azu help [command]`** (or `azu <command> --help`, which never runs the command):

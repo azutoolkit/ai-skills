@@ -89,7 +89,7 @@ Prevent accidental breaking changes to your API or route table by asserting agai
 
 ## 5. Automated Pre-Commit & CI Verification Script
 
-In an Azu project, `azu verify --json` is the check an agent finishes with (azu CLI with `azu verify`): it runs
+In an Azu project, `azu verify --json` is the check an agent finishes with (azu CLI v0.1.76 or later): it runs
 `crystal tool format --check src spec`, a type check of the first `shard.yml` target, Ameba when `lib/ameba` is
 installed, and the specs under `CRYSTAL_ENV=test`, and stops at the first failure. Its one JSON document has
 `ok`, `exit_code` and `failed_step`; the failing step carries the files to format, the compiler's diagnostics

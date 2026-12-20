@@ -14,7 +14,7 @@ All notable changes to `azutoolkit/ai-skills` will be documented in this file.
 
 ### Added
 - `azu-cli`: `azu context --json`, `azu commands --json`, `azu verify --json`, `azu test --json`,
-  `azu agents:init` and `azu mcp`; agents finish with `azu verify --json`.
+  `azu agents:init` and `azu mcp`; agents finish with `azu verify --json` (azu CLI v0.1.76 or later).
 - `azu`: an Agents section: endpoints as MCP tools (`require "azu/mcp"`, `mcp_tool`, `Azu::MCP::Handler`),
   `@[Azu::Doc]` field descriptions, and `Azu::Structured` for a model's JSON output (azu 1.7.0 and later).
 - `azu-testing-and-verification`: `azu verify --json` as the check an agent finishes with.
