@@ -85,3 +85,93 @@ describe "Endpoints" do
   end
 end
 ```
+
+---
+
+## 7. Agents: MCP Tools (`azu/mcp`), Field Docs (`Azu::Doc`) & Structured Output (`Azu::Structured`)
+
+Needs azu 1.7.0 or later. The reference pages for the installed version are `lib/azu/docs/reference/api/mcp.md`
+and `lib/azu/docs/reference/api/structured.md`: read them there when they disagree with this summary.
+
+**An endpoint as an MCP tool.** `require "azu/mcp"` is opt-in. Only endpoints that declare `mcp_tool` become tools.
+The tool's input schema is the endpoint's request contract with its `validate` rules. A call goes through the router
+like an HTTP request: the route's `requires:`, roles, `authorize` and contract validation all run, as the principal
+that the handlers in front of the MCP handler authenticated.
+
+```crystal
+require "azu"
+require "azu/mcp"
+
+# CreatePostRequest: an Azu::Request with `getter title : String` and `validate title, presence: true, size: 3..80`.
+# PostResponse: an Azu::Response that includes JSON::Serializable and renders `to_json`.
+struct CreatePostEndpoint
+  include Azu::Endpoint(CreatePostRequest, PostResponse)
+
+  post "/posts"
+  description "Publish a blog post"
+  mcp_tool "create_post", idempotent: false
+
+  def call : PostResponse
+    content_type "application/json"
+    PostResponse.new(create_post_request.title)
+  end
+end
+
+app = Azu::App.default
+handlers = [Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("blog", "1.0.0"))] of HTTP::Handler
+app.server(app.default_handlers(handlers))
+```
+
+- `mcp_tool` takes `name`, `title`, `description` (default: the endpoint's `description`), and the hints
+  `read_only` (default `true` for GET), `destructive` (default `true` for DELETE), `idempotent` and `open_world`.
+- `arguments: {review: "number"}` lets the agent write `review` for the route's `:number`.
+- `confirm: true` runs a call only when the handler's `approval` proc returns `true`.
+- `Azu::MCP::Handler.new(app, info:, path: "/mcp", allowed_origins: [] of String, instructions: nil, approval: nil)`.
+  It serves Streamable HTTP (POST JSON, no stream, no session) and refuses a foreign `Origin` with 403.
+- An unknown argument is a tool error that names the accepted ones (`additionalProperties: false`).
+- A refusal (status 400 or higher) comes back as `isError: true` with the response body, so the agent can correct
+  the call.
+- Tools only: no resources, prompts or SSE stream. Channels and WebSocket routes cannot be tools.
+
+**Field descriptions.** `@[Azu::Doc("...")]` on a request field (or a `JSON::Serializable` field) is its
+`description`, the same in the OpenAPI document, the MCP input schema and `Azu::Structured.schema`. Put one on every
+field an agent fills in.
+
+```crystal
+struct WorkRequest
+  include Azu::Request
+
+  @[Azu::Doc("How long to wait for work, in seconds")]
+  getter wait : Int32 = 20
+end
+```
+
+**A model's JSON output, checked by a contract.** `Azu::Structured` (core, no extra require) reads JSON that did not
+come from a request into an `Azu::Request` contract. It checks the same `validate` rules, so a value that passes is
+one an endpoint would accept. It does not call a model. `Azu::Structured.schema(Triage)` is the JSON Schema to give
+the model.
+
+```crystal
+struct Triage
+  include Azu::Request
+
+  getter severity : Int32
+  getter summary : String
+
+  validate severity, gte: 1, lte: 4
+  validate summary, presence: true
+
+  def initialize(@severity = 1, @summary = "")
+  end
+end
+
+result = Azu::Structured.parse(Triage, %({"severity": 9, "summary": "Disk full"}))
+result.ok?                    # => false
+result.problems.map(&.field)  # => ["severity"]
+```
+
+`result.value` is `nil` unless every rule passed, and `value!` raises `Structured::Invalid`. `problems` is
+JSON-serializable: send it back to the model as the reason to try again.
+
+`Azu::MCP` is the server inside the app. The `azu-mcp` development server (`azu mcp setup`), which lets coding agents
+read and build the project, is a different program.

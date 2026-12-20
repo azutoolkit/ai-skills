@@ -31,7 +31,9 @@ Follow these non-negotiable guardrails whenever writing or reviewing Crystal cod
    - Guard shared mutable in-process state (caches, counters, memo tables) with `Sync::Mutex` (not `Mutex`) and measure durations with `Time.instant`.
    - Do not name a custom exception property `status` if it is not an HTTP status code (Azu's error logger treats `#status` as an HTTP error); use `http_status`.
 9. **AI-Agent Non-Interactive CLI Execution**:
-   - When invoking `azu` CLI commands from an AI agent or script, pass `--yes` and `--ui json` (or `--ui plain`) plus `--check` on generators so commands never block on interactive terminal prompts.
+   - Start with `azu context --json` (the project, from its files) and `azu commands --json` (every command and option) instead of guessing flags.
+   - Pass `--json` for one JSON document on stdout and read the exit code first: `0` done, `1` it ran and failed, `2` the call was wrong and nothing changed. Pass `--yes` to `azu new`/`azu generate` (and to a destructive command only when the change is intended), `--dry-run` to preview and `--check` on generators, so commands never block on a prompt. `--ui json` is an NDJSON progress stream, not the one-document contract.
+   - Finish with `azu verify --json` (format, type check, lint, specs; `failed_step` names what broke) and `shards build`.
    - Use `azu version` and `azu help` (never `azu --version` or `azu --help`).
 
 ---
@@ -56,6 +58,15 @@ This skill synthesizes the cross-stack architecture, Crystal language idioms, `S
 
 - For `Schema::Definition` and `Schema::Validation` details, annotations, predicates, and deep Crystal idioms, read [references/schema-and-idioms.md](./references/schema-and-idioms.md).
 - To query any of the 6 official Azu Toolkit GitBook documentation sites (`azu`, `azu-cli`, `cql`, `session`, `joobq`, `authly`) dynamically or fetch any `.md` page, run [scripts/ask_gitbook.sh](./scripts/ask_gitbook.sh).
+
+## The Installed Docs Win
+
+These skills summarize the toolkit at the time they were written; the libraries change between releases. In a
+project, the documentation of each installed shard, at the version the project uses, is on disk after
+`shards install`: start at `lib/azu/docs/SUMMARY.md`, `lib/cql/docs/SUMMARY.md`, `lib/joobq/docs/SUMMARY.md`
+(and the same for `authly`, `session`). When a skill and `lib/<shard>/docs` disagree, the installed docs are right.
+`azu context --json` names the locked versions, and `azu commands --json` the CLI's real commands and options.
+Read `lib/` there, never edit it.
 
 ## Ecosystem Skill Routing
 
@@ -211,7 +222,7 @@ description: >-
   Build, secure, test, and document Crystal web applications and APIs with the Azu
   framework (Azu::App, Azu::Router, Azu::Endpoint, Azu::Request, Azu::Response,
   Azu::Auth RBAC/scopes/MFA/audit, Azu::OpenAPI 3.1, Azu::Channel WebSockets, and
-  Azu::Spark LiveView components). Activate when working with Azu endpoints, routing,
+  Azu::Spark LiveView components, azu/mcp MCP tools, Azu::Structured model output). Activate when working with Azu endpoints, routing,
   authentication, authorization, middleware, OpenAPI, channels, or Spark components.
 metadata:
   short-description: Build and secure Azu web apps, APIs, OpenAPI, and Spark
@@ -222,7 +233,7 @@ metadata:
 Azu (`lib/azu`) provides typed `Azu::Endpoint(Request, Response)` structs, zero-allocation segment-tree routing (`Azu::Router`), pre-routing authentication & post-match RBAC/scope/MFA authorization (`Azu::Auth`), automatic OpenAPI 3.1 generation (`Azu::OpenAPI`), WebSocket channels (`Azu::Channel`), and Phoenix LiveView-style server components (`Azu::Spark`).
 
 - **Authentication, Authorization, Authly OIDC/MFA & Audit**: Read [references/auth.md](./references/auth.md).
-- **Endpoints, Contracts, OpenAPI 3.1, Channels, Spark & Testing**: Read [references/endpoints-openapi-realtime.md](./references/endpoints-openapi-realtime.md).
+- **Endpoints, Contracts, OpenAPI 3.1, Channels, Spark, Testing & Agents (MCP tools, `Azu::Doc`, `Azu::Structured`)**: Read [references/endpoints-openapi-realtime.md](./references/endpoints-openapi-realtime.md).
 - **Complete GitBook `.md` Sitemap & Live `?ask=` Querying**: Read [references/llms-sitemap.md](./references/llms-sitemap.md).
 
 ---
@@ -500,6 +511,96 @@ describe "Endpoints" do
 end
 ```
 
+---
+
+## 7. Agents: MCP Tools (`azu/mcp`), Field Docs (`Azu::Doc`) & Structured Output (`Azu::Structured`)
+
+Needs azu 1.7.0 or later. The reference pages for the installed version are `lib/azu/docs/reference/api/mcp.md`
+and `lib/azu/docs/reference/api/structured.md`: read them there when they disagree with this summary.
+
+**An endpoint as an MCP tool.** `require "azu/mcp"` is opt-in. Only endpoints that declare `mcp_tool` become tools.
+The tool's input schema is the endpoint's request contract with its `validate` rules. A call goes through the router
+like an HTTP request: the route's `requires:`, roles, `authorize` and contract validation all run, as the principal
+that the handlers in front of the MCP handler authenticated.
+
+```crystal
+require "azu"
+require "azu/mcp"
+
+# CreatePostRequest: an Azu::Request with `getter title : String` and `validate title, presence: true, size: 3..80`.
+# PostResponse: an Azu::Response that includes JSON::Serializable and renders `to_json`.
+struct CreatePostEndpoint
+  include Azu::Endpoint(CreatePostRequest, PostResponse)
+
+  post "/posts"
+  description "Publish a blog post"
+  mcp_tool "create_post", idempotent: false
+
+  def call : PostResponse
+    content_type "application/json"
+    PostResponse.new(create_post_request.title)
+  end
+end
+
+app = Azu::App.default
+handlers = [Azu::MCP::Handler.new(app, info: Azu::MCP::Info.new("blog", "1.0.0"))] of HTTP::Handler
+app.server(app.default_handlers(handlers))
+```
+
+- `mcp_tool` takes `name`, `title`, `description` (default: the endpoint's `description`), and the hints
+  `read_only` (default `true` for GET), `destructive` (default `true` for DELETE), `idempotent` and `open_world`.
+- `arguments: {review: "number"}` lets the agent write `review` for the route's `:number`.
+- `confirm: true` runs a call only when the handler's `approval` proc returns `true`.
+- `Azu::MCP::Handler.new(app, info:, path: "/mcp", allowed_origins: [] of String, instructions: nil, approval: nil)`.
+  It serves Streamable HTTP (POST JSON, no stream, no session) and refuses a foreign `Origin` with 403.
+- An unknown argument is a tool error that names the accepted ones (`additionalProperties: false`).
+- A refusal (status 400 or higher) comes back as `isError: true` with the response body, so the agent can correct
+  the call.
+- Tools only: no resources, prompts or SSE stream. Channels and WebSocket routes cannot be tools.
+
+**Field descriptions.** `@[Azu::Doc("...")]` on a request field (or a `JSON::Serializable` field) is its
+`description`, the same in the OpenAPI document, the MCP input schema and `Azu::Structured.schema`. Put one on every
+field an agent fills in.
+
+```crystal
+struct WorkRequest
+  include Azu::Request
+
+  @[Azu::Doc("How long to wait for work, in seconds")]
+  getter wait : Int32 = 20
+end
+```
+
+**A model's JSON output, checked by a contract.** `Azu::Structured` (core, no extra require) reads JSON that did not
+come from a request into an `Azu::Request` contract. It checks the same `validate` rules, so a value that passes is
+one an endpoint would accept. It does not call a model. `Azu::Structured.schema(Triage)` is the JSON Schema to give
+the model.
+
+```crystal
+struct Triage
+  include Azu::Request
+
+  getter severity : Int32
+  getter summary : String
+
+  validate severity, gte: 1, lte: 4
+  validate summary, presence: true
+
+  def initialize(@severity = 1, @summary = "")
+  end
+end
+
+result = Azu::Structured.parse(Triage, %({"severity": 9, "summary": "Disk full"}))
+result.ok?                    # => false
+result.problems.map(&.field)  # => ["severity"]
+```
+
+`result.value` is `nil` unless every rule passed, and `value!` raises `Structured::Invalid`. `problems` is
+JSON-serializable: send it back to the model as the reason to try again.
+
+`Azu::MCP` is the server inside the app. The `azu-mcp` development server (`azu mcp setup`), which lets coding agents
+read and build the project, is a different program.
+
 
 ### Reference (azu/llms-sitemap.md)
 
@@ -645,7 +746,8 @@ name: azu-cli
 description: >-
   Create, generate, run, inspect, migrate, and manage Azu applications using the Azu CLI
   (azu new, azu init, azu generate, azu undo, azu dev, azu serve, azu routes, azu config,
-  azu console, azu doctor, azu test, azu db:*, azu jobs:*, azu joobq, azu session:*,
+  azu console, azu doctor, azu test, azu verify, azu context, azu commands,
+  azu agents:init, azu mcp, azu db:*, azu jobs:*, azu joobq, azu session:*,
   azu openapi:*). Activate when running or troubleshooting azu CLI commands or code
   generators.
 metadata:
@@ -661,13 +763,25 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 
 ---
 
-## 1. AI-Agent Non-Interactive Rules (Mandatory)
+## 1. AI-Agent Rules (Mandatory)
 
-1. **Always pass `--yes` and `--ui json` (or `--ui plain`)** when running `azu new` or `azu generate` from an AI agent or script so the CLI never waits on an interactive terminal wizard.
-2. **Use `--dry-run` to preview files/diffs and `--check` to verify compilation** (`crystal build --no-codegen`) before writing generated files.
-3. **Use `azu version` and `azu help [topic]`** — `azu --version` and `azu --help` are not supported and exit with an error.
-4. **Use `azu routes --format json`** when inspecting routes programmatically.
-5. **Run commands from the project root** (where `shard.yml` lives).
+1. **Start with what the project says about itself.** `azu context --json` reads the project's files (versions,
+   database, models, routes, jobs, env names; never values) and `azu commands --json` lists every command with its
+   options. Read those instead of guessing flags.
+2. **Pass `--json` for one JSON document on stdout**; log lines go to stderr. Check the exit code first: `0` done,
+   `1` it ran and failed, `2` the call was wrong (unknown option, bad value, a confirmation without `--yes`) and
+   nothing changed. `--ui json` is something else: an NDJSON progress stream for `azu new`/`azu generate`.
+3. **Never wait on a prompt.** Pass `--yes` to `azu new` and `azu generate`, and to a destructive command
+   (`db:drop`, `db:reset`, `db:rollback`, `session:clear`) only when the change is intended; without a terminal and
+   without `--yes` they end with exit code 2. Use `--dry-run` first where it exists, and `--check` on generators to
+   type-check the project with the generated files before they are written.
+4. **Finish with `azu verify --json`** (azu CLI v0.1.76 or later): format, type check, lint (when ameba is installed) and specs, stopping at the
+   first failure. `failed_step` names the step and that step carries the files, the compiler's file/line/message,
+   the lint issues or the failing examples. Then `shards build`.
+5. **Use `azu version` and `azu help [command]`** (or `azu <command> --help`, which never runs the command):
+   `azu --version` exits with code 2.
+6. **Do not start `azu dev`, `azu console`, `azu joobq` or `azu connect` from a script**: they are screens for a person.
+7. **Run commands from the project root** (where `shard.yml` lives).
 
 ---
 
@@ -675,22 +789,27 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 
 | Command | Purpose | Agent-Safe Invocation Example |
 | :--- | :--- | :--- |
-| `azu new <name>` | Create `web`, `api`, or `cli` project | `azu new my_app --type web --db postgresql --yes --ui json` |
-| `azu init` | Initialize generator directories in an existing project | `azu init --ui plain` |
-| `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --ui json` |
-| `azu undo` | Revert the files created by the last `azu generate` | `azu undo --ui plain` |
-| `azu dev` | Rebuild and restart on change with live Mission Control HUD | `azu dev` (interactive terminal) |
+| `azu context` | The project from its files: versions, database, models, routes, jobs, env names | `azu context --json` |
+| `azu commands` | Every command with its options, the generator and field types, the exit codes | `azu commands --json` |
+| `azu new <name>` | Create `web`, `api`, or `cli` project (writes `AGENTS.md` and `CLAUDE.md`) | `azu new my_app --type web --db postgresql --yes --json` |
+| `azu init` | Initialize generator directories in an existing project | `azu init --json` |
+| `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project; `--mcp` adds `.mcp.json` | `azu agents:init --dry-run --json` |
+| `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --json` |
+| `azu undo` | Revert the files created by the last `azu generate` | `azu undo --dry-run --json` |
+| `azu verify` | Format, type check, lint and specs in one run, stopping at the first failure | `azu verify --json` |
+| `azu test` (`t`) | Run `crystal spec` under the `test` environment | `azu test --json` |
+| `azu routes` | List all routes, methods, endpoints, request & response types (compiles the app) | `azu routes --json` |
+| `azu config` | Print effective app configuration with secrets masked | `azu config --json` |
+| `azu doctor` | Read-only preflight check (Crystal, shards, DB, env, secrets, port) | `azu doctor --json` |
+| `azu db:*` | `db:create`, `db:migrate`, `db:rollback`, `db:reset`, `db:seed`, `db:setup`, `db:status`, `db:data:migrate` | `azu db:status --json` |
+| `azu jobs:*` | `jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:dlq`, `jobs:pause`, `jobs:resume`, `jobs:ui` | `azu jobs:status --json` |
+| `azu dev` | Rebuild and restart on change with live Mission Control HUD | `azu dev` (a person's terminal) |
 | `azu serve` (`s`) | Compile and run server, restarting on source/template changes | `azu serve` |
-| `azu routes` | List all routes, methods, endpoints, request & response types | `azu routes --format json` |
-| `azu config` | Print effective app configuration with secrets masked | `azu config --ui plain` |
-| `azu doctor` | Read-only preflight check (Crystal, shards, DB, env, secrets, port) | `azu doctor --ui json` |
-| `azu test` (`t`) | Run `crystal spec` under the `test` environment | `azu test --ui plain` |
-| `azu db:*` | `db:create`, `db:migrate`, `db:rollback`, `db:reset`, `db:seed`, `db:setup`, `db:status`, `db:data:migrate` | `azu db:migrate --ui plain` |
-| `azu jobs:*` | `jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | `azu jobs:status --ui json` |
-| `azu joobq` | Bounded terminal dashboard for queues, workflows, retries, DLQ | `azu joobq` |
-| `azu connect` | Read-only SSH production HUD with sanitized metric snapshots | `azu connect user@host` |
-| `azu session:*` | `session:setup` (`cookie`, `redis`, `memory`), `session:clear` | `azu session:setup --store redis --yes` |
-| `azu openapi:*` | `openapi:export` (app -> JSON/YAML), `openapi:generate` (spec -> Crystal code) | `azu openapi:export --output openapi.json` |
+| `azu joobq` | Terminal dashboard for queues, workflows, retries, DLQ | `azu joobq` (a person's terminal; `azu jobs:status --json` for a script) |
+| `azu connect` | Read-only SSH production HUD from a metric snapshot | `azu connect --ssh monitor@host --snapshot /run/azu/monitor.json` |
+| `azu mcp` | Configure or run the native Azu Toolkit MCP server (`azu-mcp`, installed separately) | `azu mcp setup` |
+| `azu session:*` | `session:setup` (`--backend cookie\|redis\|memory`), `session:clear` | `azu session:setup --backend redis --yes --json` |
+| `azu openapi:*` | `openapi:export` (app -> JSON/YAML), `openapi:generate` (spec -> Crystal code) | `azu openapi:export --output openapi.json --json` |
 
 
 ### Reference (azu-cli/commands-and-generators.md)
@@ -700,9 +819,9 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 ## 1. `azu new <name>` Options
 
 ```bash
-azu new blog --type web --db sqlite --yes --ui json
-azu new shop --api --db postgresql --docker --yes --ui json
-azu new tool --type cli --yes --ui json
+azu new blog --type web --db sqlite --yes --json
+azu new shop --api --db postgresql --docker --yes --json
+azu new tool --type cli --yes --json
 ```
 
 | Flag | Values / Default | Notes |
@@ -715,7 +834,9 @@ azu new tool --type cli --yes --ui json
 | `--joobq` / `--no-joobq` | `on` (default for `web`/`api`) | Includes JoobQ background job setup |
 | `--module MODULE` | PascalCase of `<name>` | Root Crystal module name |
 | `--yes` | `off` | Skip interactive prompts |
-| `--ui MODE` | `rich`, `plain`, `json` | Also controlled by `AZU_UI`, `NO_COLOR`, `CI` |
+| `--json` | `off` | One JSON document on stdout (implies the defaults, like `--yes`) |
+| `--no-agents` | `off` | Skip `AGENTS.md` and `CLAUDE.md` (written by default) |
+| `--ui MODE` | `rich`, `plain`, `json` | `json` is an NDJSON progress stream; also controlled by `AZU_UI`, `NO_COLOR`, `CI` |
 
 ### `.env` Loading Precedence
 Loaded before every command except `new`, `init`, `help`, `version`, and `completion` (highest priority first):
@@ -747,8 +868,10 @@ Every generator accepts `--dry-run` (preview files/diffs without writing), `--ch
 | `middleware` | `azu g middleware RateLimit` | `HTTP::Handler` skeleton in `src/middleware/` |
 | `auth` | `azu g auth` | Sign-up, sign-in, sign-out, protected account page, encrypted session cookie, and login throttle |
 | `channel` | `azu g channel chat` | `Azu::Channel` WebSocket endpoint |
-| `mailer` | `azu g mailer welcome user_email:string` | Carbon mailer + optional JoobQ delivery job |
-| `joobq` | `azu g joobq email_delivery recipient:string` | Typed `JoobQ::Job` struct and queue wiring |
+| `mailer` | `azu g mailer User welcome password_reset` | `Azu::Mailer` with a method and Jinja templates per email, `src/initializers/mail.cr` (needs `azu/mail`, azu 1.6+) |
+| `feature` | `azu g feature new_checkout --percentage 10` | A flag defined in `src/initializers/features.cr` (needs `azu/features`, azu 1.6+) |
+| `job` | `azu g job EmailNotification user_id:int32 template:string` | A typed `JoobQ::Job` struct |
+| `joobq` | `azu g joobq [--redis URL] [--queue NAME] [--workers N]` | JoobQ setup: initializer, configuration, worker |
 
 ### Spark Generator Constraints (`azu g spark` & `--spark`)
 - Supported field types for `spark` / `--spark` are **required scalars**: `string`, `text`, `email`, `url`, `int32`/`integer`, `int64`, `float32`, `float64`/`float`, and `bool`/`boolean`.

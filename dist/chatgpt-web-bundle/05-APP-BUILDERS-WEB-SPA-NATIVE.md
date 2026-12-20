@@ -8,7 +8,7 @@ description: Build full-stack server-rendered and real-time interactive web appl
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu Full-Stack Web App Builder (`azu-webapp-builder`)
@@ -21,32 +21,33 @@ Use this skill to design, scaffold, and build full-stack web applications with t
 
 ## 1. Scaffolding a Full-Stack Web App
 
-Always use non-interactive CLI flags (`--yes --ui json`) when running from an AI agent:
+Always use non-interactive CLI flags (`--yes --json`) when running from an AI agent; `--json` prints one JSON document and the exit code says what happened (`0` done, `1` failed, `2` wrong call, nothing changed):
 
 ```bash
 # 1. Create a full-stack web project with PostgreSQL
-azu new my_webapp --type web --db postgres --yes --ui json
+azu new my_webapp --type web --db postgresql --yes --json
 cd my_webapp
 
 # 2. Validate environment & dependencies
-azu doctor --ui json
+azu doctor --json
 
 # 3. Create database and run migrations
-azu db:create --ui json
-azu db:migrate --ui json
+azu db:create --json
+azu db:migrate --json
 ```
 
 ### Generating Live CRUD Scaffolds with Spark
 
 ```bash
-# Preview generated files first (--check is dry-run)
-azu generate scaffold Task title:string status:string priority:int32 \
-  --web --spark --check --yes --ui json
+# Preview the files first (--dry-run writes nothing)
+azu generate scaffold Task title:string status:string priority:int32 --spark --dry-run --json
 
-# Write the files and migrate
-azu generate scaffold Task title:string status:string priority:int32 \
-  --web --spark --yes --ui json
-azu db:migrate --ui json
+# Write them (--check type-checks the project with the generated files before writing) and migrate
+azu generate scaffold Task title:string status:string priority:int32 --spark --check --yes --json
+azu db:migrate --json
+
+# Done when this passes: format, type check, lint, specs
+azu verify --json
 ```
 
 ---
@@ -363,7 +364,7 @@ description: Build contract-first JSON REST APIs, WebSocket streams, and Single-
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu API & Single-Page Application Builder (`azu-api-and-spa-builder`)
@@ -378,15 +379,19 @@ Use this skill to architect and build **contract-first JSON APIs**, real-time **
 
 ```bash
 # Scaffold an API-first project with PostgreSQL
-azu new my_api --api --db postgres --yes --ui json
+azu new my_api --api --db postgresql --yes --json
 cd my_api
 
-# Generate a versioned JSON API resource
-azu generate api v1/Project name:string status:string org_id:int64 --check --yes --ui json
-azu generate api v1/Project name:string status:string org_id:int64 --yes --ui json
+# Generate a JSON API resource: preview, then write (--check type-checks the project with the new files first)
+azu generate api_resource Project name:string status:string org_id:int64 --dry-run --json
+azu generate api_resource Project name:string status:string org_id:int64 --check --yes --json
+azu db:migrate --json
 
 # Export OpenAPI 3.1 specification for frontend SDK generation
-azu openapi:export --output openapi/openapi.v1.json --ui json
+azu openapi:export --output openapi/openapi.v1.json --json
+
+# Done when this passes: format, type check, lint, specs
+azu verify --json
 ```
 
 ---
@@ -718,7 +723,7 @@ description: Build native mobile and desktop backends, embedded single-binary de
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu Native Mobile, Desktop & CLI Builder (`azu-native-and-cli-builder`)
@@ -752,7 +757,7 @@ Export the OpenAPI 3.1 contract so Swift, Kotlin, Dart/Flutter, or Rust clients 
 
 ```bash
 # Export OpenAPI 3.1 JSON spec
-azu openapi:export --output openapi/openapi.v1.json --ui json
+azu openapi:export --output openapi/openapi.v1.json --json
 
 # Example: Generate Swift or Kotlin client SDKs from openapi/openapi.v1.json
 # openapi-generator-cli generate -i openapi/openapi.v1.json -g swift5 -o sdks/ios
@@ -780,7 +785,7 @@ When building a local-first desktop app with Tauri or native `webview`, compile 
 ### 3.1 Scaffolding a Native CLI Project
 
 ```bash
-azu new my_cli --type cli --yes --ui json
+azu new my_cli --type cli --yes --json
 cd my_cli
 ```
 

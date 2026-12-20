@@ -27,5 +27,7 @@ Follow these non-negotiable guardrails whenever writing or reviewing Crystal cod
    - Guard shared mutable in-process state (caches, counters, memo tables) with `Sync::Mutex` (not `Mutex`) and measure durations with `Time.instant`.
    - Do not name a custom exception property `status` if it is not an HTTP status code (Azu's error logger treats `#status` as an HTTP error); use `http_status`.
 9. **AI-Agent Non-Interactive CLI Execution**:
-   - When invoking `azu` CLI commands from an AI agent or script, pass `--yes` and `--ui json` (or `--ui plain`) plus `--check` on generators so commands never block on interactive terminal prompts.
+   - Start with `azu context --json` (the project, from its files) and `azu commands --json` (every command and option) instead of guessing flags.
+   - Pass `--json` for one JSON document on stdout and read the exit code first: `0` done, `1` it ran and failed, `2` the call was wrong and nothing changed. Pass `--yes` to `azu new`/`azu generate` (and to a destructive command only when the change is intended), `--dry-run` to preview and `--check` on generators, so commands never block on a prompt. `--ui json` is an NDJSON progress stream, not the one-document contract.
+   - Finish with `azu verify --json` (format, type check, lint, specs; `failed_step` names what broke) and `shards build`.
    - Use `azu version` and `azu help` (never `azu --version` or `azu --help`).

@@ -17,6 +17,15 @@ This skill synthesizes the cross-stack architecture, Crystal language idioms, `S
 - For `Schema::Definition` and `Schema::Validation` details, annotations, predicates, and deep Crystal idioms, read [references/schema-and-idioms.md](./references/schema-and-idioms.md).
 - To query any of the 6 official Azu Toolkit GitBook documentation sites (`azu`, `azu-cli`, `cql`, `session`, `joobq`, `authly`) dynamically or fetch any `.md` page, run [scripts/ask_gitbook.sh](./scripts/ask_gitbook.sh).
 
+## The Installed Docs Win
+
+These skills summarize the toolkit at the time they were written; the libraries change between releases. In a
+project, the documentation of each installed shard, at the version the project uses, is on disk after
+`shards install`: start at `lib/azu/docs/SUMMARY.md`, `lib/cql/docs/SUMMARY.md`, `lib/joobq/docs/SUMMARY.md`
+(and the same for `authly`, `session`). When a skill and `lib/<shard>/docs` disagree, the installed docs are right.
+`azu context --json` names the locked versions, and `azu commands --json` the CLI's real commands and options.
+Read `lib/` there, never edit it.
+
 ## Ecosystem Skill Routing
 
 | Layer / Task | Dedicated Reference Skill | Developer / Agent Workflow Skill |

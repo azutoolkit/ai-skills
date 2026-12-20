@@ -8,7 +8,7 @@ description: Write fast socket-free Azu HTTP and WebSocket specs, golden OpenAPI
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu Testing, Golden Contracts & Verification (`azu-testing-and-verification`)
@@ -89,7 +89,18 @@ Prevent accidental breaking changes to your API or route table by asserting agai
 
 ## 5. Automated Pre-Commit & CI Verification Script
 
-Run the bundled `scripts/verify_azu_project.sh` script to verify formatting, Ameba static analysis, database migrations, Crystal specs, and UI tests in one command:
+In an Azu project, `azu verify --json` is the check an agent finishes with (azu CLI v0.1.76 or later): it runs
+`crystal tool format --check src spec`, a type check of the first `shard.yml` target, Ameba when `lib/ameba` is
+installed, and the specs under `CRYSTAL_ENV=test`, and stops at the first failure. Its one JSON document has
+`ok`, `exit_code` and `failed_step`; the failing step carries the files to format, the compiler's diagnostics
+(`error` is the root cause), the lint issues or the failing examples. `azu test --json` is the specs alone.
+
+```bash
+azu verify --json
+azu verify --skip lint --json
+```
+
+For a repository with more than the Crystal app (migrations against a database, a Nuxt/SPA), run the bundled `scripts/verify_azu_project.sh` script to verify formatting, Ameba static analysis, database migrations, Crystal specs, and UI tests in one command:
 
 ```bash
 bash skills/azu-testing-and-verification/scripts/verify_azu_project.sh
@@ -219,7 +230,7 @@ description: Harden, deploy, scale, and monitor production Azu Toolkit applicati
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu Production Operations, Deployment & Observability (`azu-production-ops`)
@@ -294,16 +305,17 @@ In multi-replica deployments, background loops like Outbox Relays, Retention Pru
 ## 5. Live Diagnostics with `azu` CLI
 
 ```bash
-# Validate environment, shards, DB connectivity, and configuration
-azu doctor --ui json
+# Validate environment, shards, DB connectivity, and configuration (one JSON document)
+azu doctor --json
 
-# Inspect live running Azu process routes, memory, fibers, and config
-azu connect --url http://localhost:4000 --ui json
-
-# Check JoobQ worker health, queue depths, and dead-letter queues
-azu joobq status --ui json
-azu joobq queues --ui json
+# Queue depths, workers and dead letters, as data
+azu jobs:status --json
+azu jobs:dlq --json
 ```
+
+For a person at a terminal, `azu connect --ssh monitor@production --snapshot /run/azu/monitor.json` is a read-only
+production HUD over SSH and `azu joobq` the queue, workflow and dead-letter dashboard. Both need an interactive
+terminal: do not start them from a script or an agent.
 
 ---
 

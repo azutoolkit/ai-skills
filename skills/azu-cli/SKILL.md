@@ -3,7 +3,8 @@ name: azu-cli
 description: >-
   Create, generate, run, inspect, migrate, and manage Azu applications using the Azu CLI
   (azu new, azu init, azu generate, azu undo, azu dev, azu serve, azu routes, azu config,
-  azu console, azu doctor, azu test, azu db:*, azu jobs:*, azu joobq, azu session:*,
+  azu console, azu doctor, azu test, azu verify, azu context, azu commands,
+  azu agents:init, azu mcp, azu db:*, azu jobs:*, azu joobq, azu session:*,
   azu openapi:*). Activate when running or troubleshooting azu CLI commands or code
   generators.
 metadata:
@@ -19,13 +20,25 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 
 ---
 
-## 1. AI-Agent Non-Interactive Rules (Mandatory)
+## 1. AI-Agent Rules (Mandatory)
 
-1. **Always pass `--yes` and `--ui json` (or `--ui plain`)** when running `azu new` or `azu generate` from an AI agent or script so the CLI never waits on an interactive terminal wizard.
-2. **Use `--dry-run` to preview files/diffs and `--check` to verify compilation** (`crystal build --no-codegen`) before writing generated files.
-3. **Use `azu version` and `azu help [topic]`** — `azu --version` and `azu --help` are not supported and exit with an error.
-4. **Use `azu routes --format json`** when inspecting routes programmatically.
-5. **Run commands from the project root** (where `shard.yml` lives).
+1. **Start with what the project says about itself.** `azu context --json` reads the project's files (versions,
+   database, models, routes, jobs, env names; never values) and `azu commands --json` lists every command with its
+   options. Read those instead of guessing flags.
+2. **Pass `--json` for one JSON document on stdout**; log lines go to stderr. Check the exit code first: `0` done,
+   `1` it ran and failed, `2` the call was wrong (unknown option, bad value, a confirmation without `--yes`) and
+   nothing changed. `--ui json` is something else: an NDJSON progress stream for `azu new`/`azu generate`.
+3. **Never wait on a prompt.** Pass `--yes` to `azu new` and `azu generate`, and to a destructive command
+   (`db:drop`, `db:reset`, `db:rollback`, `session:clear`) only when the change is intended; without a terminal and
+   without `--yes` they end with exit code 2. Use `--dry-run` first where it exists, and `--check` on generators to
+   type-check the project with the generated files before they are written.
+4. **Finish with `azu verify --json`** (azu CLI v0.1.76 or later): format, type check, lint (when ameba is installed) and specs, stopping at the
+   first failure. `failed_step` names the step and that step carries the files, the compiler's file/line/message,
+   the lint issues or the failing examples. Then `shards build`.
+5. **Use `azu version` and `azu help [command]`** (or `azu <command> --help`, which never runs the command):
+   `azu --version` exits with code 2.
+6. **Do not start `azu dev`, `azu console`, `azu joobq` or `azu connect` from a script**: they are screens for a person.
+7. **Run commands from the project root** (where `shard.yml` lives).
 
 ---
 
@@ -33,19 +46,24 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 
 | Command | Purpose | Agent-Safe Invocation Example |
 | :--- | :--- | :--- |
-| `azu new <name>` | Create `web`, `api`, or `cli` project | `azu new my_app --type web --db postgresql --yes --ui json` |
-| `azu init` | Initialize generator directories in an existing project | `azu init --ui plain` |
-| `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --ui json` |
-| `azu undo` | Revert the files created by the last `azu generate` | `azu undo --ui plain` |
-| `azu dev` | Rebuild and restart on change with live Mission Control HUD | `azu dev` (interactive terminal) |
+| `azu context` | The project from its files: versions, database, models, routes, jobs, env names | `azu context --json` |
+| `azu commands` | Every command with its options, the generator and field types, the exit codes | `azu commands --json` |
+| `azu new <name>` | Create `web`, `api`, or `cli` project (writes `AGENTS.md` and `CLAUDE.md`) | `azu new my_app --type web --db postgresql --yes --json` |
+| `azu init` | Initialize generator directories in an existing project | `azu init --json` |
+| `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project; `--mcp` adds `.mcp.json` | `azu agents:init --dry-run --json` |
+| `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --json` |
+| `azu undo` | Revert the files created by the last `azu generate` | `azu undo --dry-run --json` |
+| `azu verify` | Format, type check, lint and specs in one run, stopping at the first failure | `azu verify --json` |
+| `azu test` (`t`) | Run `crystal spec` under the `test` environment | `azu test --json` |
+| `azu routes` | List all routes, methods, endpoints, request & response types (compiles the app) | `azu routes --json` |
+| `azu config` | Print effective app configuration with secrets masked | `azu config --json` |
+| `azu doctor` | Read-only preflight check (Crystal, shards, DB, env, secrets, port) | `azu doctor --json` |
+| `azu db:*` | `db:create`, `db:migrate`, `db:rollback`, `db:reset`, `db:seed`, `db:setup`, `db:status`, `db:data:migrate` | `azu db:status --json` |
+| `azu jobs:*` | `jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:dlq`, `jobs:pause`, `jobs:resume`, `jobs:ui` | `azu jobs:status --json` |
+| `azu dev` | Rebuild and restart on change with live Mission Control HUD | `azu dev` (a person's terminal) |
 | `azu serve` (`s`) | Compile and run server, restarting on source/template changes | `azu serve` |
-| `azu routes` | List all routes, methods, endpoints, request & response types | `azu routes --format json` |
-| `azu config` | Print effective app configuration with secrets masked | `azu config --ui plain` |
-| `azu doctor` | Read-only preflight check (Crystal, shards, DB, env, secrets, port) | `azu doctor --ui json` |
-| `azu test` (`t`) | Run `crystal spec` under the `test` environment | `azu test --ui plain` |
-| `azu db:*` | `db:create`, `db:migrate`, `db:rollback`, `db:reset`, `db:seed`, `db:setup`, `db:status`, `db:data:migrate` | `azu db:migrate --ui plain` |
-| `azu jobs:*` | `jobs:worker`, `jobs:status`, `jobs:clear`, `jobs:retry`, `jobs:ui` | `azu jobs:status --ui json` |
-| `azu joobq` | Bounded terminal dashboard for queues, workflows, retries, DLQ | `azu joobq` |
-| `azu connect` | Read-only SSH production HUD with sanitized metric snapshots | `azu connect user@host` |
-| `azu session:*` | `session:setup` (`cookie`, `redis`, `memory`), `session:clear` | `azu session:setup --store redis --yes` |
-| `azu openapi:*` | `openapi:export` (app -> JSON/YAML), `openapi:generate` (spec -> Crystal code) | `azu openapi:export --output openapi.json` |
+| `azu joobq` | Terminal dashboard for queues, workflows, retries, DLQ | `azu joobq` (a person's terminal; `azu jobs:status --json` for a script) |
+| `azu connect` | Read-only SSH production HUD from a metric snapshot | `azu connect --ssh monitor@host --snapshot /run/azu/monitor.json` |
+| `azu mcp` | Configure or run the native Azu Toolkit MCP server (`azu-mcp`, installed separately) | `azu mcp setup` |
+| `azu session:*` | `session:setup` (`--backend cookie\|redis\|memory`), `session:clear` | `azu session:setup --backend redis --yes --json` |
+| `azu openapi:*` | `openapi:export` (app -> JSON/YAML), `openapi:generate` (spec -> Crystal code) | `azu openapi:export --output openapi.json --json` |

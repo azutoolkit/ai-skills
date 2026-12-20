@@ -4,7 +4,7 @@ description: Build full-stack server-rendered and real-time interactive web appl
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu Full-Stack Web App Builder (`azu-webapp-builder`)
@@ -17,32 +17,33 @@ Use this skill to design, scaffold, and build full-stack web applications with t
 
 ## 1. Scaffolding a Full-Stack Web App
 
-Always use non-interactive CLI flags (`--yes --ui json`) when running from an AI agent:
+Always use non-interactive CLI flags (`--yes --json`) when running from an AI agent; `--json` prints one JSON document and the exit code says what happened (`0` done, `1` failed, `2` wrong call, nothing changed):
 
 ```bash
 # 1. Create a full-stack web project with PostgreSQL
-azu new my_webapp --type web --db postgres --yes --ui json
+azu new my_webapp --type web --db postgresql --yes --json
 cd my_webapp
 
 # 2. Validate environment & dependencies
-azu doctor --ui json
+azu doctor --json
 
 # 3. Create database and run migrations
-azu db:create --ui json
-azu db:migrate --ui json
+azu db:create --json
+azu db:migrate --json
 ```
 
 ### Generating Live CRUD Scaffolds with Spark
 
 ```bash
-# Preview generated files first (--check is dry-run)
-azu generate scaffold Task title:string status:string priority:int32 \
-  --web --spark --check --yes --ui json
+# Preview the files first (--dry-run writes nothing)
+azu generate scaffold Task title:string status:string priority:int32 --spark --dry-run --json
 
-# Write the files and migrate
-azu generate scaffold Task title:string status:string priority:int32 \
-  --web --spark --yes --ui json
-azu db:migrate --ui json
+# Write them (--check type-checks the project with the generated files before writing) and migrate
+azu generate scaffold Task title:string status:string priority:int32 --spark --check --yes --json
+azu db:migrate --json
+
+# Done when this passes: format, type check, lint, specs
+azu verify --json
 ```
 
 ---

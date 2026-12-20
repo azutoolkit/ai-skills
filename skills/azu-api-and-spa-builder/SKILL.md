@@ -4,7 +4,7 @@ description: Build contract-first JSON REST APIs, WebSocket streams, and Single-
 license: MIT
 metadata:
   author: Azu Toolkit
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Azu API & Single-Page Application Builder (`azu-api-and-spa-builder`)
@@ -19,15 +19,19 @@ Use this skill to architect and build **contract-first JSON APIs**, real-time **
 
 ```bash
 # Scaffold an API-first project with PostgreSQL
-azu new my_api --api --db postgres --yes --ui json
+azu new my_api --api --db postgresql --yes --json
 cd my_api
 
-# Generate a versioned JSON API resource
-azu generate api v1/Project name:string status:string org_id:int64 --check --yes --ui json
-azu generate api v1/Project name:string status:string org_id:int64 --yes --ui json
+# Generate a JSON API resource: preview, then write (--check type-checks the project with the new files first)
+azu generate api_resource Project name:string status:string org_id:int64 --dry-run --json
+azu generate api_resource Project name:string status:string org_id:int64 --check --yes --json
+azu db:migrate --json
 
 # Export OpenAPI 3.1 specification for frontend SDK generation
-azu openapi:export --output openapi/openapi.v1.json --ui json
+azu openapi:export --output openapi/openapi.v1.json --json
+
+# Done when this passes: format, type check, lint, specs
+azu verify --json
 ```
 
 ---

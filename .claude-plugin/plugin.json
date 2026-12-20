@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "azutoolkit",
   "displayName": "Azu Toolkit AI Skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "14 cross-agent AI skills and production guardrails for building Crystal web apps, APIs, LiveViews, native apps, CLIs, CQL databases, Authly OAuth2/OIDC providers, encrypted sessions, and JoobQ/JoobQPro durable workflows.",
   "author": {
     "name": "Azu Toolkit",

@@ -4,7 +4,7 @@ description: >-
   Build, secure, test, and document Crystal web applications and APIs with the Azu
   framework (Azu::App, Azu::Router, Azu::Endpoint, Azu::Request, Azu::Response,
   Azu::Auth RBAC/scopes/MFA/audit, Azu::OpenAPI 3.1, Azu::Channel WebSockets, and
-  Azu::Spark LiveView components). Activate when working with Azu endpoints, routing,
+  Azu::Spark LiveView components, azu/mcp MCP tools, Azu::Structured model output). Activate when working with Azu endpoints, routing,
   authentication, authorization, middleware, OpenAPI, channels, or Spark components.
 metadata:
   short-description: Build and secure Azu web apps, APIs, OpenAPI, and Spark
@@ -15,7 +15,7 @@ metadata:
 Azu (`lib/azu`) provides typed `Azu::Endpoint(Request, Response)` structs, zero-allocation segment-tree routing (`Azu::Router`), pre-routing authentication & post-match RBAC/scope/MFA authorization (`Azu::Auth`), automatic OpenAPI 3.1 generation (`Azu::OpenAPI`), WebSocket channels (`Azu::Channel`), and Phoenix LiveView-style server components (`Azu::Spark`).
 
 - **Authentication, Authorization, Authly OIDC/MFA & Audit**: Read [references/auth.md](./references/auth.md).
-- **Endpoints, Contracts, OpenAPI 3.1, Channels, Spark & Testing**: Read [references/endpoints-openapi-realtime.md](./references/endpoints-openapi-realtime.md).
+- **Endpoints, Contracts, OpenAPI 3.1, Channels, Spark, Testing & Agents (MCP tools, `Azu::Doc`, `Azu::Structured`)**: Read [references/endpoints-openapi-realtime.md](./references/endpoints-openapi-realtime.md).
 - **Complete GitBook `.md` Sitemap & Live `?ask=` Querying**: Read [references/llms-sitemap.md](./references/llms-sitemap.md).
 
 ---
