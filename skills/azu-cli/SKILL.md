@@ -16,7 +16,7 @@ metadata:
 The `azu` CLI scaffolds projects, generates contract-aligned layers (models, migrations, endpoints, requests, services, pages, Spark live components, Auth, JoobQ jobs), manages CQL databases and JoobQ workers, exports/imports OpenAPI 3.1 specs, and provides a live terminal HUD.
 
 - **All CLI Commands, Flags & Generators Reference**: Read [references/commands-and-generators.md](./references/commands-and-generators.md).
-- **Complete GitBook `.md` Sitemap & Live `?ask=` Querying**: Read [references/llms-sitemap.md](./references/llms-sitemap.md).
+- **Every documentation page**, generated from the repository's `docs/`: read [references/docs-index.md](./references/docs-index.md). Each entry links the page on https://azutoolkit.org/docs/ and names its `docs/` path.
 
 ---
 

@@ -16,7 +16,7 @@ metadata:
 
 - **JoobQ Core (`JoobQ::Job`, Queues, Workers, Encryption, Lua Scripts & Drain)**: Read [references/core-queues-and-jobs.md](./references/core-queues-and-jobs.md).
 - **JoobQPro Workflows, `JoobQPro::Workflows::DSL`, Sagas, Scopes, Build IDs & Durable Primitives**: Read [references/pro-workflows-and-dsl.md](./references/pro-workflows-and-dsl.md).
-- **Complete GitBook `.md` Sitemap & Live `?ask=` Querying**: Read [references/llms-sitemap.md](./references/llms-sitemap.md).
+- **Every documentation page**, generated from the repository's `docs/`: read [references/docs-index.md](./references/docs-index.md). Each entry links the page on https://azutoolkit.org/docs/ and names its `docs/` path, which is in `lib/joobq/docs/` of a project at the installed version.
 
 ---
 
