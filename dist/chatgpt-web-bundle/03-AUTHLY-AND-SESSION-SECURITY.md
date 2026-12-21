@@ -251,10 +251,11 @@ Each page is on the portal at https://azutoolkit.org/docs/authly/ and in the rep
 - [Overview](https://azutoolkit.org/docs/authly/how-to/): Practical recipes for configuring Authly in production environments. (`docs/how-to/README.md`)
   - [Implement Custom Clients, Owners & Redis Stores](https://azutoolkit.org/docs/authly/how-to/custom-stores-and-models): Connect Authly to PostgreSQL and Redis by implementing AuthorizableClient, AuthorizableOwner, TokenStore, and ChallengeStore. (`docs/how-to/custom-stores-and-models.md`)
   - [Protect Resource APIs & Mount in Azu](https://azutoolkit.org/docs/authly/how-to/protect-resource-apis): Protect HTTP::Server and Azu endpoints with Authly::Handler::Bearer, RequireScope, and audience verification. (`docs/how-to/protect-resource-apis.md`)
-  - [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS)](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, and mTLS Certificate-Bound Tokens. (`docs/how-to/fapi-and-advanced-security.md`)
+  - [Enable FAPI & Advanced Security (PKCE, PAR, JARM, mTLS, DPoP)](https://azutoolkit.org/docs/authly/how-to/fapi-and-advanced-security): Harden OAuth 2.0 flows with PKCE S256 enforcement, Pushed Authorization Requests (PAR), JARM, mTLS Certificate-Bound Tokens, and DPoP. (`docs/how-to/fapi-and-advanced-security.md`)
   - [Configure Asymmetric Keys, Key Rotation & JWKS](https://azutoolkit.org/docs/authly/how-to/key-rotation-and-jwks): Sign tokens with RS256/ES256, rotate signing keys with zero downtime, and publish /.well-known/jwks.json. (`docs/how-to/key-rotation-and-jwks.md`)
   - [Configure Dynamic Client Registration & Device Flow](https://azutoolkit.org/docs/authly/how-to/dynamic-client-registration): Enable RFC 7591 Dynamic Client Registration and RFC 8628 Device Authorization with rate-limiting protection. (`docs/how-to/dynamic-client-registration.md`)
   - [Configure Social Sign-In (Google, GitHub, Apple, Microsoft, Discord)](https://azutoolkit.org/docs/authly/how-to/social-sign-in): Configure Google, GitHub, Apple, Microsoft, Discord, and custom OAuth2/OIDC social sign-in flows. (`docs/how-to/social-sign-in.md`)
+  - [Delegate to Agents with Token Exchange](https://azutoolkit.org/docs/authly/how-to/delegate-to-agents): Let an AI agent act for a signed-in person with OAuth 2.0 Token Exchange (RFC 8693). (`docs/how-to/delegate-to-agents.md`)
 
 ## Reference
 
@@ -723,7 +724,7 @@ end
 When a user changes their password, revokes a compromised device, or has their role downgraded:
 
 1. **Browser Sessions (`Session`)**:
-   - Call `Session::SecurityReset.invalidate_user_sessions(user.id)` or rotate the user's `session_version` column so all existing cookies on other devices are immediately rejected.
+   - Rotate the user's `session_version` column (your own column, compared with the value kept in the session on each request) so all existing cookies on other devices are immediately rejected.
    - Always call `session.regenerate_id` on login and privilege elevation to prevent session fixation.
 2. **OAuth Tokens (`Authly`)**:
    - Enable `config.rotate_refresh_tokens = true`.

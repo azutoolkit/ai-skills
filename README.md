@@ -24,7 +24,7 @@ Compatible out of the box with:
 | [`azu`](skills/azu/SKILL.md) | [azutoolkit.org/docs/azu](https://azutoolkit.org/docs/azu/) | Type-safe HTTP `Endpoint(Request, Response)` structs, middleware pipeline, `Azu::Auth` RBAC/scopes/MFA/challenge-response, `Azu::Spark` LiveView, `Azu::Channel` WebSockets, and OpenAPI 3.1. |
 | [`azu-cli`](skills/azu-cli/SKILL.md) | [azutoolkit.org/docs/cli](https://azutoolkit.org/docs/cli/) | Non-interactive project scaffolding (`azu new`), code generators (`azu generate`), database migrations (`azu db:*`), OpenAPI export, and live process inspection (`--yes --ui json`). |
 | [`cql`](skills/cql/SKILL.md) | [azutoolkit.org/docs/cql](https://azutoolkit.org/docs/cql/) | Crystal Query Language ORM: Active Record, Data Mapper, Repository, `select_rows` -> `Model::Row`, migrations (`auto_sync: false`), transactions, and PostgreSQL `AsyncEngine`. |
-| [`session`](skills/session/SKILL.md) | [azutoolkit.org/docs/session](https://azutoolkit.org/docs/session/) | Strongly-typed `Session::Base` contracts, AES-256-GCM CookieStore, RedisStore, `ClusteredRedisStore` (L1 + Redis PubSub), circuit breaker, rotation, and `SecurityReset`. |
+| [`session`](skills/session/SKILL.md) | [azutoolkit.org/docs/session](https://azutoolkit.org/docs/session/) | Strongly-typed `Session::Base` contracts, AES-256-CBC + HMAC-SHA256 CookieStore, RedisStore, `ClusteredRedisStore` (L1 + Redis PubSub), circuit breaker, client binding, and `regenerate_id` rotation. |
 | [`joobq`](skills/joobq/SKILL.md) | [azutoolkit.org/docs/joobq](https://azutoolkit.org/docs/joobq/) | High-throughput Redis background jobs (`JoobQ::Job`) and `JoobQPro` (`@[JoobQ::Encrypted]`, `@[JoobQ::Secret]`, batches, outbox, and deterministic `JoobQPro::Workflows::DSL`). |
 | [`authly`](skills/authly/SKILL.md) | [azutoolkit.org/docs/authly](https://azutoolkit.org/docs/authly/) | OAuth 2.0, OpenID Connect, PKCE `S256`, Refresh Token family rotation, Device Code (RFC 8628), Challenge-Response, PAR, JARM, mTLS, JWKS rotation, and social sign-in. |
 
@@ -79,7 +79,7 @@ ChatGPT Web Projects and Custom GPTs support up to 20 uploaded Knowledge files. 
 
 ### Option 4: Project-Level `AGENTS.md` / `CLAUDE.md` Guardrails
 
-Copy [`rules/AGENTS.md`](rules/AGENTS.md) into the root of any Crystal/Azu repository as `AGENTS.md` (and symlink `CLAUDE.md -> AGENTS.md`) so every coding agent enforces the 29 production Azu Toolkit guardrails automatically.
+Copy [`rules/AGENTS.md`](rules/AGENTS.md) into the root of any Crystal/Azu repository as `AGENTS.md` (and symlink `CLAUDE.md -> AGENTS.md`) so every coding agent enforces the 9 production Azu Toolkit guardrails (20 rules in all) automatically.
 
 ---
 

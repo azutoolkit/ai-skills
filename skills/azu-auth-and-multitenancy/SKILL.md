@@ -93,7 +93,7 @@ end
 When a user changes their password, revokes a compromised device, or has their role downgraded:
 
 1. **Browser Sessions (`Session`)**:
-   - Call `Session::SecurityReset.invalidate_user_sessions(user.id)` or rotate the user's `session_version` column so all existing cookies on other devices are immediately rejected.
+   - Rotate the user's `session_version` column (your own column, compared with the value kept in the session on each request) so all existing cookies on other devices are immediately rejected.
    - Always call `session.regenerate_id` on login and privilege elevation to prevent session fixation.
 2. **OAuth Tokens (`Authly`)**:
    - Enable `config.rotate_refresh_tokens = true`.
