@@ -2,6 +2,16 @@
 
 All notable changes to `azutoolkit/ai-skills` will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- README: the session cookie store is AES-256-CBC with HMAC-SHA256 (not AES-256-GCM), and `rules/AGENTS.md` holds
+  9 numbered guardrails, 20 rules in all (not 29).
+- `Session::SecurityReset` does not exist in the session shard: removed from the README and from
+  `azu-auth-and-multitenancy`, which now names only the `session_version` column.
+- Docs indexes regenerated: `azu` (agents, contracts, runs and four how-to pages), `azu-cli` (`azu runs:*`) and
+  `authly` (delegating to agents with token exchange).
+
 ## [1.1.0] - 2026-12-20
 
 ### Changed
