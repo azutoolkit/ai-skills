@@ -1,6 +1,6 @@
 ---
 name: azu-auth-and-multitenancy
-description: Implement multi-tenant authentication, hierarchical RBAC, Authly OAuth 2.0 and OIDC, MFA and hardware key step-up verification, session revocation, and audit logging in Azu applications. Use when designing login flows, API scopes, tenant isolation, PostgreSQL advisory locks, or security compliance controls.
+description: Implement multi-tenant authentication, hierarchical RBAC, Authly OAuth 2.0 and OIDC, MFA and hardware key step-up verification, session revocation, audit logging, and AI agents as principals (RFC 8693 delegated tokens, humans_only!, require_delegation, AgentGate tokens, DPoP) in Azu applications. Use when designing login flows, API scopes, agent access, tenant isolation, PostgreSQL advisory locks, or security compliance controls.
 license: MIT
 metadata:
   author: Azu Toolkit
@@ -129,6 +129,38 @@ end
 ```
 
 - When `critical: true` is set, Azu writes the **intent log** before executing `#call` and the **outcome log** upon completion or exception, ensuring an immutable trail even if the worker crashes mid-operation.
+
+---
+
+## 6. AI Agents as Principals: Delegation & DPoP (azu 1.15.0, Authly 2.3.0)
+
+An AI agent is never a person and never signs in with a cookie. Read
+`lib/azu/docs/reference/api/agents.md` ([Agents](https://azutoolkit.org/docs/azu/reference/api/agents)) and Authly's
+`lib/authly/docs/how-to/delegate-to-agents.md`
+([Delegate to Agents](https://azutoolkit.org/docs/authly/how-to/delegate-to-agents)).
+
+1. **Delegated tokens (RFC 8693).** The agent is an OAuth client allowed the grant
+   `urn:ietf:params:oauth:grant-type:token-exchange`. It exchanges the person's token for a short-lived one whose
+   `sub` is the person and whose `act` claim names the agent. Authly refuses every exchange until you say who may act
+   for whom: `config.may_act = ->(request : Authly::MayActRequest) { ... }`, or a `may_act` claim in the person's
+   token. Narrow the scopes there.
+2. **Azu reads it as an `Azu::Auth::Agent`** (`Identity.from_claims`) whose `delegator` is the person, with `chain`
+   listing the actors. No extra code with `c.auth.jwt` or `c.auth.authly`.
+3. **Rules per route**, checked after routing and before the role check:
+   - `humans_only!`: approvals, payments, role changes, anything a person must decide (`403 humans_only`);
+   - `require_delegation "scope"`: every write an agent may make for a person (`403 delegation_required`);
+   - `agents_allowed!`: opens a route under `c.auth.agents = :opt_in`, the safer default for a new app.
+
+   In a `Policy`, `human?` and `agent?` ask the principal: "a person approves, and never their own record".
+4. **Tokens your app issues to agents.** `Azu::Handler::AgentGate`, before `Handler::Authentication`, on the agent
+   paths only. Store `Azu::Auth::AgentToken.digest(token)` (SHA-256), show the token once, and keep its `hint`. The
+   gate never reads a cookie, so a signed-in browser cannot act as an agent.
+5. **DPoP (RFC 9449).** A token bound to the agent's key (`cnf.jkt`) is useless when it leaks.
+   `config.auth.authly(verifier, dpop_url: "https://api.example.com")` takes `Authorization: DPoP` with its proof, and
+   Authly 2.3.0 or later checks the proof. A key-bound token sent as `Bearer` is refused (`401 invalid_token`), and a
+   bad proof answers `401 invalid_dpop_proof`.
+6. **Audit.** `Instrumentation::AuditEvent#agent_id` and `#delegator_id` name the agent and the person it acted for.
+   Keep both in the audit trail.
 
 ---
 

@@ -1,0 +1,8 @@
+interface:
+  display_name: "Azu Agentic App Builder"
+  short_description: "Build Azu apps AI agents use safely, with runs and checks"
+  brand_color: "#2563EB"
+  default_prompt: "Use $azu-agentic-app-builder to offer Azu endpoints to AI agents as MCP tools behind AgentGate, with delegation, a durable approval run, a model step and the checks that keep it safe."
+
+policy:
+  allow_implicit_invocation: true

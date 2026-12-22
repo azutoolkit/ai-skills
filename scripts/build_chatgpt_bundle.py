@@ -35,8 +35,8 @@ KNOWLEDGE_GROUPS: dict[str, tuple[str, list[str]]] = {
         ["azu-webapp-builder", "azu-api-and-spa-builder", "azu-native-and-cli-builder"],
     ),
     "06-TESTING-AND-PRODUCTION-OPS.md": (
-        "Azu Testing Harnesses, Golden Contracts, Production Hardening & Deployment",
-        ["azu-testing-and-verification", "azu-production-ops"],
+        "Azu Testing Harnesses, Golden Contracts, Agentic Apps, Production Hardening & Deployment",
+        ["azu-testing-and-verification", "azu-production-ops", "azu-agentic-app-builder"],
     ),
 }
 

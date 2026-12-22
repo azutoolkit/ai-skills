@@ -36,6 +36,7 @@ Read `lib/` there, never edit it.
 | Encrypted Cookie, Redis & Clustered Sessions | `session` | `azu-auth-and-multitenancy` |
 | Background Queues, Encrypted Jobs, Pro Workflows | `joobq` | `azu-workflow-and-jobs-architect` |
 | OAuth 2.0, OIDC, PKCE, PAR, JARM, mTLS, JWKS | `authly` | `azu-auth-and-multitenancy`, `azu-native-and-cli-builder` |
+| AI agents: MCP tools, delegation, durable runs with approval, model steps, verify/sim | `azu` | `azu-agentic-app-builder` |
 
 ---
 

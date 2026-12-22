@@ -78,6 +78,7 @@ Read `lib/` there, never edit it.
 | Encrypted Cookie, Redis & Clustered Sessions | `session` | `azu-auth-and-multitenancy` |
 | Background Queues, Encrypted Jobs, Pro Workflows | `joobq` | `azu-workflow-and-jobs-architect` |
 | OAuth 2.0, OIDC, PKCE, PAR, JARM, mTLS, JWKS | `authly` | `azu-auth-and-multitenancy`, `azu-native-and-cli-builder` |
+| AI agents: MCP tools, delegation, durable runs with approval, model steps, verify/sim | `azu` | `azu-agentic-app-builder` |
 
 ---
 
@@ -301,6 +302,50 @@ end
 - **Route parameters (`params["name"]`) are already URL-decoded** by `Azu::Router`; never decode them a second time.
 - **Every route in an OpenAPI-documented app needs `summary "..."`**; response structs wrapped in `Azu::Response::Json(T)` must include `JSON::Serializable`.
 
+---
+
+## 3. Agents, Contracts & Model Checks (azu 1.15.0)
+
+Read the installed pages (`lib/azu/docs/reference/api/<page>.md`) for the signatures; this is what to reach for.
+
+- **Agents** ([Agents](https://azutoolkit.org/docs/azu/reference/api/agents), `agents.md`): an AI agent is an
+  `Azu::Auth::Agent` (`agent?`, `delegator`, `chain`). A token with an RFC 8693 `act` claim reads as one, with the
+  person as its `delegator`. Per route:
+  - `humans_only!` keeps every agent out;
+  - `require_delegation "scope"` lets an agent in only when it acts for a person who gave it the scope;
+  - `agents_allowed!` opens a route under `c.auth.agents = :opt_in`.
+
+  `Azu::Policy` has `agent?`/`human?`. The OpenAPI operation carries `x-agent-access`.
+- **The gate:** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "app_") { |token, ctx| agent_or_nil }`,
+  put **before** `Handler::Authentication`. It reads no cookie, answers JSON 401/403/429, and limits calls per agent and
+  failed tokens per address. `Azu::Auth::AgentToken.generate(prefix)` makes a token; store `AgentToken.digest(token)`
+  only. Specs use `Azu::Testing::Client#as_agent(token)`.
+- **MCP tools** ([MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp), `mcp.md`): `mcp_tool "name", ...` on
+  an endpoint, served by `Azu::MCP::Handler`. A `humans_only!` route is never a tool. `mcp_tool ..., task: true`
+  (`require "azu/mcp/tasks"`) runs the call as a durable run. `confirm: true` asks the handler's `approval` proc
+  first, and with `task: true` it waits instead until a person calls `Runs.approve(task_id, "confirm", ...)`.
+- **Contracts** ([Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts), `contracts.md`):
+  `require "azu/contract"`, `include Azu::Contract`, then:
+  - `expects(:method) { ... }`, `ensures(:method, old: expr) { |result, before| ... }` and `invariant { ... }`;
+  - on an endpoint the method is `call`; `requires` is its access rule, not a contract.
+
+  A broken promise answers 500 `contract_violated`. `azu.contracts.lock` pins the text of every contract, `validate`
+  rule and the OpenAPI document. `Azu::Contract.check` sends the edge cases of a request's `validate` rules through the
+  test client.
+- **Model checks** ([Verify](https://azutoolkit.org/docs/azu/reference/api/verify), `verify.md`):
+  `require "azu/verify"`, then `Azu::Verify.findings` reads the durable runs and every route's access rules without
+  running anything. It runs `runs.ends`, `runs.waits`, `runs.compensation`, `access.admin_mfa`, `access.agent_writes`
+  and `access.public_writes`. `azu verify`'s `models` step fails on an error that no `Verify.exempt` or
+  `@[Azu::Verify::Exempt(check, because:)]` mutes. `@[Azu::Verified]` holds a type to the `verified` step's rules (no
+  `not_nil!`, `.as(`, bare `rescue`, interpolated SQL, `Process.run`, `sleep`).
+- **Runs and model calls** ([Runs](https://azutoolkit.org/docs/azu/reference/api/runs),
+  [LLM calls](https://azutoolkit.org/docs/azu/reference/api/llm)):
+  - `Azu::Runs.define` with `approval :step, by:, timeout:`;
+  - `Runs.memo(key) { }`;
+  - `Azu::LLM.call(model:, prompt:) { |call| }`, which records the prompt's SHA-256, never its text.
+
+  The `azu-workflow-and-jobs-architect` and `azu-agentic-app-builder` skills cover these.
+
 
 ### Reference (azu/auth.md)
 
@@ -450,6 +495,7 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Building live components](https://azutoolkit.org/docs/azu/tutorials/building-live-components): Create real-time, interactive UI with Azu's live components, called Spark components. (`docs/tutorials/building-live-components.md`)
 - [Testing your app](https://azutoolkit.org/docs/azu/tutorials/testing-your-app): Write tests for an Azu application: endpoints, request contracts, WebSocket channels and live components. (`docs/tutorials/testing-your-app.md`)
 - [Deploying to production](https://azutoolkit.org/docs/azu/tutorials/deploying-to-production): Deploy an Azu application to a production environment. (`docs/tutorials/deploying-to-production.md`)
+- [Build an agentic app](https://azutoolkit.org/docs/azu/tutorials/build-an-agentic-app): Build an app that AI agents use safely: MCP tools behind an agent gate, a durable approval run with a model step and compensations, a live status page, property checks, model checks and a simulation. (`docs/tutorials/build-an-agentic-app.md`)
 
 ## How-to guides
 
@@ -773,8 +819,8 @@ description: >-
   Create, generate, run, inspect, migrate, and manage Azu applications using the Azu CLI
   (azu new, azu init, azu generate, azu undo, azu dev, azu serve, azu routes, azu config,
   azu console, azu doctor, azu test, azu verify, azu context, azu commands,
-  azu agents:init, azu mcp, azu db:*, azu jobs:*, azu joobq, azu session:*,
-  azu openapi:*). Activate when running or troubleshooting azu CLI commands or code
+  azu agents:init, azu mcp, azu db:*, azu jobs:*, azu runs:*, azu contracts:accept,
+  azu joobq, azu session:*, azu openapi:*). Activate when running or troubleshooting azu CLI commands or code
   generators.
 metadata:
   short-description: Scaffold, run, migrate, and inspect Azu apps via CLI
@@ -801,13 +847,24 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
    (`db:drop`, `db:reset`, `db:rollback`, `session:clear`) only when the change is intended; without a terminal and
    without `--yes` they end with exit code 2. Use `--dry-run` first where it exists, and `--check` on generators to
    type-check the project with the generated files before they are written.
-4. **Finish with `azu verify --json`** (azu CLI v0.1.76 or later): format, type check, lint (when ameba is installed) and specs, stopping at the
-   first failure. `failed_step` names the step and that step carries the files, the compiler's file/line/message,
-   the lint issues or the failing examples. Then `shards build`.
+4. **Finish with `azu verify --json`** (azu CLI v0.1.81 or later). It runs `format`, `compile`, `contracts`, `models`,
+   `verified`, `lint` and `specs`, stopping at the first failure. `failed_step` names the step, and that step carries
+   what to fix:
+   - the files to format, or the compiler's file/line/message;
+   - the contract `changes` (`spec_mutation`), the model `findings` (`check`, `subject`, `severity`), or the `verified`
+     and lint `issues`;
+   - the failing examples.
+
+   `--skip STEP` leaves a step out. Then `shards build`.
 5. **Use `azu version` and `azu help [command]`** (or `azu <command> --help`, which never runs the command):
    `azu --version` exits with code 2.
 6. **Do not start `azu dev`, `azu console`, `azu joobq` or `azu connect` from a script**: they are screens for a person.
 7. **Run commands from the project root** (where `shard.yml` lives).
+8. **Never accept a changed promise yourself.** When the `contracts` step fails, a contract, a `validate` rule or the
+   OpenAPI document changed. `azu contracts:accept` pins it in `azu.contracts.lock` only after a person has read the
+   change. Fix a `models` error, or exempt it with a written reason (`@[Azu::Verify::Exempt(check, because:)]`).
+9. **Durable runs from the terminal:** `azu runs:list|show|cancel` take `--json`. `runs:cancel` needs `--yes` without a
+   terminal (`--dry-run` first). `runs:approve` asks a person `[y/N]`: an agent does not run it.
 
 ---
 
@@ -822,7 +879,9 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 | `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project; `--mcp` adds `.mcp.json` | `azu agents:init --dry-run --json` |
 | `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --json` |
 | `azu undo` | Revert the files created by the last `azu generate` | `azu undo --dry-run --json` |
-| `azu verify` | Format, type check, lint and specs in one run, stopping at the first failure | `azu verify --json` |
+| `azu verify` | Format, compile, contracts, models, verified, lint and specs in one run, stopping at the first failure | `azu verify --json` |
+| `azu contracts:accept` | Pin the app's promises in `azu.contracts.lock` after a person read the changes | `azu contracts:accept --dry-run --json` |
+| `azu runs:*` | `runs:list`, `runs:show`, `runs:cancel`, `runs:approve`: the app's durable runs (azu/runs, Redis) | `azu runs:list --status running --json` |
 | `azu test` (`t`) | Run `crystal spec` under the `test` environment | `azu test --json` |
 | `azu routes` | List all routes, methods, endpoints, request & response types (compiles the app) | `azu routes --json` |
 | `azu config` | Print effective app configuration with secrets masked | `azu config --json` |

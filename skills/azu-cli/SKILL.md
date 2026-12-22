@@ -4,8 +4,8 @@ description: >-
   Create, generate, run, inspect, migrate, and manage Azu applications using the Azu CLI
   (azu new, azu init, azu generate, azu undo, azu dev, azu serve, azu routes, azu config,
   azu console, azu doctor, azu test, azu verify, azu context, azu commands,
-  azu agents:init, azu mcp, azu db:*, azu jobs:*, azu joobq, azu session:*,
-  azu openapi:*). Activate when running or troubleshooting azu CLI commands or code
+  azu agents:init, azu mcp, azu db:*, azu jobs:*, azu runs:*, azu contracts:accept,
+  azu joobq, azu session:*, azu openapi:*). Activate when running or troubleshooting azu CLI commands or code
   generators.
 metadata:
   short-description: Scaffold, run, migrate, and inspect Azu apps via CLI
@@ -32,13 +32,24 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
    (`db:drop`, `db:reset`, `db:rollback`, `session:clear`) only when the change is intended; without a terminal and
    without `--yes` they end with exit code 2. Use `--dry-run` first where it exists, and `--check` on generators to
    type-check the project with the generated files before they are written.
-4. **Finish with `azu verify --json`** (azu CLI v0.1.76 or later): format, type check, lint (when ameba is installed) and specs, stopping at the
-   first failure. `failed_step` names the step and that step carries the files, the compiler's file/line/message,
-   the lint issues or the failing examples. Then `shards build`.
+4. **Finish with `azu verify --json`** (azu CLI v0.1.81 or later). It runs `format`, `compile`, `contracts`, `models`,
+   `verified`, `lint` and `specs`, stopping at the first failure. `failed_step` names the step, and that step carries
+   what to fix:
+   - the files to format, or the compiler's file/line/message;
+   - the contract `changes` (`spec_mutation`), the model `findings` (`check`, `subject`, `severity`), or the `verified`
+     and lint `issues`;
+   - the failing examples.
+
+   `--skip STEP` leaves a step out. Then `shards build`.
 5. **Use `azu version` and `azu help [command]`** (or `azu <command> --help`, which never runs the command):
    `azu --version` exits with code 2.
 6. **Do not start `azu dev`, `azu console`, `azu joobq` or `azu connect` from a script**: they are screens for a person.
 7. **Run commands from the project root** (where `shard.yml` lives).
+8. **Never accept a changed promise yourself.** When the `contracts` step fails, a contract, a `validate` rule or the
+   OpenAPI document changed. `azu contracts:accept` pins it in `azu.contracts.lock` only after a person has read the
+   change. Fix a `models` error, or exempt it with a written reason (`@[Azu::Verify::Exempt(check, because:)]`).
+9. **Durable runs from the terminal:** `azu runs:list|show|cancel` take `--json`. `runs:cancel` needs `--yes` without a
+   terminal (`--dry-run` first). `runs:approve` asks a person `[y/N]`: an agent does not run it.
 
 ---
 
@@ -53,7 +64,9 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 | `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project; `--mcp` adds `.mcp.json` | `azu agents:init --dry-run --json` |
 | `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --json` |
 | `azu undo` | Revert the files created by the last `azu generate` | `azu undo --dry-run --json` |
-| `azu verify` | Format, type check, lint and specs in one run, stopping at the first failure | `azu verify --json` |
+| `azu verify` | Format, compile, contracts, models, verified, lint and specs in one run, stopping at the first failure | `azu verify --json` |
+| `azu contracts:accept` | Pin the app's promises in `azu.contracts.lock` after a person read the changes | `azu contracts:accept --dry-run --json` |
+| `azu runs:*` | `runs:list`, `runs:show`, `runs:cancel`, `runs:approve`: the app's durable runs (azu/runs, Redis) | `azu runs:list --status running --json` |
 | `azu test` (`t`) | Run `crystal spec` under the `test` environment | `azu test --json` |
 | `azu routes` | List all routes, methods, endpoints, request & response types (compiles the app) | `azu routes --json` |
 | `azu config` | Print effective app configuration with secrets masked | `azu config --json` |

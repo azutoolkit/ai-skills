@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Multi-agent installer for azutoolkit/ai-skills
-# Installs/symlinks all 14 skills into:
+# Installs/symlinks all 15 skills into:
 #   - Claude Code (~/.claude/skills/)
 #   - OpenAI Codex / ChatGPT (~/.codex/skills/)
 #   - Google Antigravity (~/.gemini/config/skills/)

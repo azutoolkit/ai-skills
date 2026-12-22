@@ -82,3 +82,47 @@ end
 - **Constructor arguments on endpoints**: An `Azu::Endpoint` struct that can be instantiated with zero arguments is automatically registered on `Azu::App.default` by its verb macro (`get "/path"`). If you register endpoint instances on a private `Azu::App` / `Azu::Router` with dependencies, give the struct an `initialize(...)` taking its dependencies.
 - **Route parameters (`params["name"]`) are already URL-decoded** by `Azu::Router`; never decode them a second time.
 - **Every route in an OpenAPI-documented app needs `summary "..."`**; response structs wrapped in `Azu::Response::Json(T)` must include `JSON::Serializable`.
+
+---
+
+## 3. Agents, Contracts & Model Checks (azu 1.15.0)
+
+Read the installed pages (`lib/azu/docs/reference/api/<page>.md`) for the signatures; this is what to reach for.
+
+- **Agents** ([Agents](https://azutoolkit.org/docs/azu/reference/api/agents), `agents.md`): an AI agent is an
+  `Azu::Auth::Agent` (`agent?`, `delegator`, `chain`). A token with an RFC 8693 `act` claim reads as one, with the
+  person as its `delegator`. Per route:
+  - `humans_only!` keeps every agent out;
+  - `require_delegation "scope"` lets an agent in only when it acts for a person who gave it the scope;
+  - `agents_allowed!` opens a route under `c.auth.agents = :opt_in`.
+
+  `Azu::Policy` has `agent?`/`human?`. The OpenAPI operation carries `x-agent-access`.
+- **The gate:** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "app_") { |token, ctx| agent_or_nil }`,
+  put **before** `Handler::Authentication`. It reads no cookie, answers JSON 401/403/429, and limits calls per agent and
+  failed tokens per address. `Azu::Auth::AgentToken.generate(prefix)` makes a token; store `AgentToken.digest(token)`
+  only. Specs use `Azu::Testing::Client#as_agent(token)`.
+- **MCP tools** ([MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp), `mcp.md`): `mcp_tool "name", ...` on
+  an endpoint, served by `Azu::MCP::Handler`. A `humans_only!` route is never a tool. `mcp_tool ..., task: true`
+  (`require "azu/mcp/tasks"`) runs the call as a durable run. `confirm: true` asks the handler's `approval` proc
+  first, and with `task: true` it waits instead until a person calls `Runs.approve(task_id, "confirm", ...)`.
+- **Contracts** ([Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts), `contracts.md`):
+  `require "azu/contract"`, `include Azu::Contract`, then:
+  - `expects(:method) { ... }`, `ensures(:method, old: expr) { |result, before| ... }` and `invariant { ... }`;
+  - on an endpoint the method is `call`; `requires` is its access rule, not a contract.
+
+  A broken promise answers 500 `contract_violated`. `azu.contracts.lock` pins the text of every contract, `validate`
+  rule and the OpenAPI document. `Azu::Contract.check` sends the edge cases of a request's `validate` rules through the
+  test client.
+- **Model checks** ([Verify](https://azutoolkit.org/docs/azu/reference/api/verify), `verify.md`):
+  `require "azu/verify"`, then `Azu::Verify.findings` reads the durable runs and every route's access rules without
+  running anything. It runs `runs.ends`, `runs.waits`, `runs.compensation`, `access.admin_mfa`, `access.agent_writes`
+  and `access.public_writes`. `azu verify`'s `models` step fails on an error that no `Verify.exempt` or
+  `@[Azu::Verify::Exempt(check, because:)]` mutes. `@[Azu::Verified]` holds a type to the `verified` step's rules (no
+  `not_nil!`, `.as(`, bare `rescue`, interpolated SQL, `Process.run`, `sleep`).
+- **Runs and model calls** ([Runs](https://azutoolkit.org/docs/azu/reference/api/runs),
+  [LLM calls](https://azutoolkit.org/docs/azu/reference/api/llm)):
+  - `Azu::Runs.define` with `approval :step, by:, timeout:`;
+  - `Runs.memo(key) { }`;
+  - `Azu::LLM.call(model:, prompt:) { |call| }`, which records the prompt's SHA-256, never its text.
+
+  The `azu-workflow-and-jobs-architect` and `azu-agentic-app-builder` skills cover these.

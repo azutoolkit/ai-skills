@@ -4,6 +4,27 @@ All notable changes to `azutoolkit/ai-skills` will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `azu-agentic-app-builder`, the 15th skill: an app that AI agents use safely, in the order of azu's tutorial "Build
+  an agentic app". It covers MCP tools behind `Handler::AgentGate`, `require_delegation` and `humans_only!`, and a
+  durable run with a person's `approval`, compensations and an `Azu::LLM.call` model step. Then come the three checks:
+  `Contract.check`, `azu/verify` and a simulation. Its table points at the installed pages in `lib/azu/docs/`.
+
+### Changed
+- Brought up to azu 1.15.0, azu CLI 0.1.81 and Authly 2.3.0:
+  - `azu`: agents, the gate, MCP tasks, runtime contracts, `azu/verify`, runs and model calls;
+  - `azu-auth-and-multitenancy`: delegated tokens (RFC 8693 `act`, Authly's `may_act`), the per-route agent rules,
+    agent tokens stored as digests, DPoP and the audit fields;
+  - `azu-workflow-and-jobs-architect`: durable runs in an Azu app (`azu/runs`, `approval`, `Runs.memo`,
+    `Azu::LLM.call`, who may read a run);
+  - `azu-testing-and-verification`: the seven steps of `azu verify`, `Contract.check` property cases, `azu/verify` in a
+    spec, the simulator and the Flight Recorder;
+  - `azu-cli`: the seven steps of `azu verify`, `azu contracts:accept` (a person reads the change first) and
+    `azu runs:*`.
+- The `azu` docs index lists the tutorial "Build an agentic app".
+- The `azutoolkit` router sends agentic work to `azu-agentic-app-builder`, and the sixth ChatGPT Knowledge file
+  includes it.
+
 ### Fixed
 - README: the session cookie store is AES-256-CBC with HMAC-SHA256 (not AES-256-GCM), and `rules/AGENTS.md` holds
   9 numbered guardrails, 20 rules in all (not 29).

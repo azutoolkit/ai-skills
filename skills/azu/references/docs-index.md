@@ -25,6 +25,7 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Building live components](https://azutoolkit.org/docs/azu/tutorials/building-live-components): Create real-time, interactive UI with Azu's live components, called Spark components. (`docs/tutorials/building-live-components.md`)
 - [Testing your app](https://azutoolkit.org/docs/azu/tutorials/testing-your-app): Write tests for an Azu application: endpoints, request contracts, WebSocket channels and live components. (`docs/tutorials/testing-your-app.md`)
 - [Deploying to production](https://azutoolkit.org/docs/azu/tutorials/deploying-to-production): Deploy an Azu application to a production environment. (`docs/tutorials/deploying-to-production.md`)
+- [Build an agentic app](https://azutoolkit.org/docs/azu/tutorials/build-an-agentic-app): Build an app that AI agents use safely: MCP tools behind an agent gate, a durable approval run with a model step and compensations, a live status page, property checks, model checks and a simulation. (`docs/tutorials/build-an-agentic-app.md`)
 
 ## How-to guides
 

@@ -39,6 +39,7 @@ EXPECTED_SKILLS = [
     "azu-auth-and-multitenancy",
     "azu-testing-and-verification",
     "azu-production-ops",
+    "azu-agentic-app-builder",
 ]
 
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "allowed-tools", "metadata"}

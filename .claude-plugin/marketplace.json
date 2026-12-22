@@ -12,7 +12,7 @@
       "name": "azutoolkit",
       "source": "./",
       "displayName": "Azu Toolkit AI Skills",
-      "description": "14 cross-agent AI skills and production guardrails for building Crystal web apps, APIs, LiveViews, native apps, CLIs, CQL databases, Authly OAuth2/OIDC providers, encrypted sessions, and JoobQ/JoobQPro durable workflows.",
+      "description": "15 cross-agent AI skills and production guardrails for building Crystal web apps, APIs, LiveViews, agentic apps, native apps, CLIs, CQL databases, Authly OAuth2/OIDC providers, encrypted sessions, and JoobQ/JoobQPro durable workflows.",
       "homepage": "https://azutoolkit.org/docs/",
       "repository": "https://github.com/azutoolkit/ai-skills",
       "license": "MIT",

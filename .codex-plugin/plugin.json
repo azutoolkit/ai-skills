@@ -1,7 +1,7 @@
 {
   "name": "azutoolkit",
   "version": "1.1.0",
-  "description": "14 cross-agent AI skills and production guardrails for building Crystal web apps, APIs, LiveViews, native apps, CLIs, CQL databases, Authly OAuth2/OIDC providers, encrypted sessions, and JoobQ/JoobQPro durable workflows.",
+  "description": "15 cross-agent AI skills and production guardrails for building Crystal web apps, APIs, LiveViews, agentic apps, native apps, CLIs, CQL databases, Authly OAuth2/OIDC providers, encrypted sessions, and JoobQ/JoobQPro durable workflows.",
   "author": {
     "name": "Azu Toolkit",
     "email": "elias@azutoolkit.org",
@@ -25,7 +25,7 @@
   "interface": {
     "displayName": "Azu Toolkit AI Skills",
     "shortDescription": "Crystal & Azu Toolkit Full-Stack Skills",
-    "longDescription": "Equip Codex, Claude Code, ChatGPT, and Antigravity with 14 specialized skills covering Azu web/APIs, Azu CLI, CQL ORM, Session, JoobQ/JoobQPro workflows, Authly OAuth2/OIDC, and full-stack application building.",
+    "longDescription": "Equip Codex, Claude Code, ChatGPT, and Antigravity with 15 specialized skills covering Azu web/APIs, agentic apps (MCP tools, delegated agents, durable runs), Azu CLI, CQL ORM, Session, JoobQ/JoobQPro workflows, Authly OAuth2/OIDC, and full-stack application building.",
     "developerName": "Azu Toolkit",
     "category": "Developer Tools",
     "capabilities": [
