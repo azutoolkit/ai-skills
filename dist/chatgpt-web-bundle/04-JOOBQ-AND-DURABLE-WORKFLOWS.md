@@ -279,7 +279,7 @@ Every activity class needs:
 
 ---
 name: azu-workflow-and-jobs-architect
-description: Architect background jobs, transactional outboxes, distributed sagas, and durable multi-step workflows with JoobQ and JoobQ Pro. Use when designing asynchronous tasks, idempotent jobs, encrypted payloads, fan-out batches, saga compensations, signals, timers, child workflows, or replay verification.
+description: Architect background jobs, transactional outboxes, distributed sagas, and durable multi-step workflows with JoobQ and JoobQ Pro, and an Azu app's durable runs (azu/runs - approval steps, Runs.memo, Azu::LLM.call model steps). Use when designing asynchronous tasks, work an agent starts and a person approves, model calls inside a process, idempotent jobs, encrypted payloads, fan-out batches, saga compensations, signals, timers, child workflows, or replay verification.
 license: MIT
 metadata:
   author: Azu Toolkit
@@ -303,6 +303,7 @@ Use this skill to choose the right asynchronous execution model in the **Azu Too
 | **`JoobQPro` Batch Fan-Out/Fan-In** | Processing N independent items in parallel with an aggregate completion callback | `JoobQPro::Batch` |
 | **`JoobQPro::Workflows::DSL` Saga** | Multi-step business processes across services needing compensating rollbacks on failure | `step ... compensate:` |
 | **`JoobQPro::Workflows::DSL` Long-Running** | Processes waiting hours/days for human approval (`wait_for`), timers (`timer`), or recurring loops (`continue_as_new`) | `JoobQPro::Workflows::DSL` |
+| **Azu durable run (`azu/runs`)** | The same workflows inside an Azu app, with who started it (a person, or an agent and its delegator), a person's `approval`, and status only its actor may read | `Azu::Runs.define` |
 
 ---
 
@@ -378,6 +379,48 @@ class SubscriptionUpgradeWorkflow
   end
 end
 ```
+
+---
+
+## 5. Durable Runs in an Azu App (`azu/runs`, azu 1.15.0)
+
+`require "azu/runs"` (joobq `~> 0.9`, `require "joobq/pro"`, Redis) wraps JoobQ Pro workflows. It adds who started a
+run, a person's approval, a step's context, and the rules for who may read, cancel and decide it. Read
+`lib/azu/docs/reference/api/runs.md` ([Runs](https://azutoolkit.org/docs/azu/reference/api/runs)) and `llm.md`
+([LLM calls](https://azutoolkit.org/docs/azu/reference/api/llm)).
+
+```crystal
+Azu::Runs.define "expense-approval", timeout: 7.days do
+  step :classify, Classify, retry: retry_policy(attempts: 3), compensate: compensation(Unclassify)
+  approval :review, by: Azu::Access.role("approver"), timeout: 2.days
+  step :reimburse, Reimburse, input: input, compensate: compensation(Refund)
+  step :record, Record, input: input
+end
+
+id = Azu::Runs.start("expense-approval", {id: expense.id}, principal: principal!, id: expense.run_id)
+Azu::Runs.approve(id, "review", principal: approver, approve: true, note: "receipt checked")
+```
+
+- **Declare once, at load time,** in a file the web process and the worker (`Azu::Runs.worker.start`) both require.
+- **Start with an id of your own:** starting an id that exists does nothing, so a retried request starts one run.
+- **`approval`** waits for `Runs.approve`. A "no", or no answer within `timeout`, fails the run, and later steps
+  read the decision with `output(:review, :by)`. `Runs.approve` refuses every agent whatever `by:` says, so call it
+  from an endpoint that authenticated the person (`humans_only!`).
+- **Inside an activity,** `Azu::Runs.current` has `run_id`, `step`, `attempt`, `actor` (id, `agent?`, `delegator`,
+  `request_id`) and `dedupe_key`. Each attempt is tagged with the request that started the run.
+- **`Runs.memo(key) { ... }`** keeps a step's answer per run, step and key. A retried attempt gets it back instead of
+  calling again; an exception is not stored. Use it around a charge or any call that costs money.
+- **Model steps:** `Azu::LLM.call(model: "...", prompt: prompt) { |call| ... }`. The block calls the app's own client,
+  reports `call.tokens(input, output)` and answers the result. Each call is recorded as an `Instrumentation::LLMEvent` (model, prompt SHA-256,
+  tokens, `ok`/`error`/`replayed`), never with the prompt's text. Inside a step it goes through `Runs.memo`.
+- **Reading runs:** `Runs.status`, `list`, `wait`, `output` and `cancel` answer the actor, the person an agent acted
+  for, and whom `config.visible` admits. A `Runs::Status` carries names, states and errors, never input or output.
+  `config.actor_check` stops a run whose agent was revoked.
+- **Check the definitions without running them:** `azu verify`'s `models` step (`require "azu/verify"`) reports a
+  wait with no timeout, a `continue_as_new` that never ends, and an activity with no `compensate:` before a step that
+  can fail. `azu runs:list|show|cancel|approve` work with runs from the terminal.
+- **Tests:** the simulator does not run runs (Redis Lua). Test against a Redis of the test's own, in a namespace of
+  its own (`Runs.store = JoobQPro::Workflows::Store.new(redis, namespace: ...)`).
 
 ---
 
