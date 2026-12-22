@@ -13,6 +13,10 @@ All notable changes to `azutoolkit/ai-skills` will be documented in this file.
   (`azu runs:*`, what `azu verify` checks), `authly` (delegating to agents with token exchange) and `joobq` (the CLI
   version its reference describes).
 
+### Removed
+- `dist/azutoolkit-chatgpt-skills.zip`: it only repeated `skills/`, `rules/` and `dist/chatgpt-web-bundle/`.
+  `scripts/build_chatgpt_bundle.py` no longer builds it.
+
 ## [1.1.0] - 2026-12-20
 
 ### Changed

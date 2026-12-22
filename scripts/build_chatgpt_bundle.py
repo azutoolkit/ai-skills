@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """
-Builds portable bundles for:
-1. ChatGPT Web Projects / Custom GPT Knowledge (`dist/chatgpt-web-bundle/` — 6 consolidated Markdown files + `CHATGPT_INSTRUCTIONS.md`, respecting ChatGPT's 20-file limit)
-2. Zip archive of all 14 skill directories (`dist/azutoolkit-chatgpt-skills.zip`)
+Builds the bundle for ChatGPT Web Projects / Custom GPT Knowledge (`dist/chatgpt-web-bundle/` — 6 consolidated Markdown files + `CHATGPT_INSTRUCTIONS.md`, respecting ChatGPT's 20-file limit)
 """
 
 from __future__ import annotations
 
 import shutil
-import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -106,23 +103,7 @@ def build_bundles() -> None:
         out_path = BUNDLE_DIR / filename
         out_path.write_text("\n".join(sections), encoding="utf-8")
 
-    # Build zip archive of skills/ + rules/ + dist/chatgpt-web-bundle/
-    zip_path = DIST_DIR / "azutoolkit-chatgpt-skills.zip"
-    if zip_path.exists():
-        zip_path.unlink()
-
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for file_path in sorted(SKILLS_DIR.rglob("*")):
-            if file_path.is_file():
-                zf.write(file_path, file_path.relative_to(REPO_ROOT))
-        if rules_file.is_file():
-            zf.write(rules_file, rules_file.relative_to(REPO_ROOT))
-        for file_path in sorted(BUNDLE_DIR.rglob("*")):
-            if file_path.is_file():
-                zf.write(file_path, file_path.relative_to(REPO_ROOT))
-
     print(f"✅ Built ChatGPT Web Knowledge bundle in {BUNDLE_DIR.relative_to(REPO_ROOT)}")
-    print(f"✅ Built portable zip archive at {zip_path.relative_to(REPO_ROOT)}")
 
 
 if __name__ == "__main__":
