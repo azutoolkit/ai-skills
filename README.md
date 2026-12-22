@@ -5,7 +5,7 @@ Official multi-agent AI skills, architectural blueprints, documentation indexes 
 Compatible out of the box with:
 - **Claude Code** (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `~/.claude/skills/`)
 - **OpenAI Codex CLI & ChatGPT Desktop/App** (`.codex-plugin/plugin.json`, `agents/openai.yaml`, `~/.codex/skills/`)
-- **ChatGPT Web Projects & Custom GPTs** (`dist/chatgpt-web-bundle/` & `dist/azutoolkit-chatgpt-skills.zip`)
+- **ChatGPT Web Projects & Custom GPTs** (`dist/chatgpt-web-bundle/`)
 - **Google Antigravity** (`plugin.json`, `~/.gemini/config/skills/`)
 - **Cursor, Windsurf & GitHub Copilot** (`rules/AGENTS.md`)
 
@@ -75,7 +75,6 @@ ChatGPT Web Projects and Custom GPTs support up to 20 uploaded Knowledge files. 
 
 1. Copy the instructions from [`dist/chatgpt-web-bundle/CHATGPT_INSTRUCTIONS.md`](dist/chatgpt-web-bundle/CHATGPT_INSTRUCTIONS.md) into your **ChatGPT Project Instructions** or **Custom GPT Instructions**.
 2. Upload the 6 numbered Markdown files (`01-AZUTOOLKIT-CORE-AND-CLI.md` through `06-TESTING-AND-PRODUCTION-OPS.md`) from `dist/chatgpt-web-bundle/` into your Project Files / Knowledge.
-3. Alternatively, upload [`dist/azutoolkit-chatgpt-skills.zip`](dist/azutoolkit-chatgpt-skills.zip) in Code Interpreter sessions.
 
 ### Option 4: Project-Level `AGENTS.md` / `CLAUDE.md` Guardrails
 
@@ -110,7 +109,7 @@ is out of date.
 # Validate all 14 skills (SKILL.md frontmatter, links, agents/openai.yaml) and plugin manifests
 python3 scripts/validate.py
 
-# Rebuild dist/chatgpt-web-bundle/ and dist/azutoolkit-chatgpt-skills.zip
+# Rebuild dist/chatgpt-web-bundle/
 python3 scripts/build_chatgpt_bundle.py
 ```
 

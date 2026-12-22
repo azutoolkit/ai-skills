@@ -9,8 +9,13 @@ All notable changes to `azutoolkit/ai-skills` will be documented in this file.
   9 numbered guardrails, 20 rules in all (not 29).
 - `Session::SecurityReset` does not exist in the session shard: removed from the README and from
   `azu-auth-and-multitenancy`, which now names only the `session_version` column.
-- Docs indexes regenerated: `azu` (agents, contracts, runs and four how-to pages), `azu-cli` (`azu runs:*`) and
-  `authly` (delegating to agents with token exchange).
+- Docs indexes regenerated: `azu` (agents, contracts, runs, LLM calls, verify and four how-to pages), `azu-cli`
+  (`azu runs:*`, what `azu verify` checks), `authly` (delegating to agents with token exchange) and `joobq` (the CLI
+  version its reference describes).
+
+### Removed
+- `dist/azutoolkit-chatgpt-skills.zip`: it only repeated `skills/`, `rules/` and `dist/chatgpt-web-bundle/`.
+  `scripts/build_chatgpt_bundle.py` no longer builds it.
 
 ## [1.1.0] - 2026-12-20
 
