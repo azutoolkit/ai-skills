@@ -100,6 +100,8 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules. (`docs/reference/api/structured.md`)
 - [Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile. (`docs/reference/api/contracts.md`)
 - [Runs](https://azutoolkit.org/docs/azu/reference/api/runs): Azu::Runs: durable work of several steps on JoobQ workflows, with the principal that started it, a person's approval, and who may see it. (`docs/reference/api/runs.md`)
+- [LLM calls](https://azutoolkit.org/docs/azu/reference/api/llm): Azu::LLM.call: account for each model call by the prompt's digest, tokens, time and outcome, and replay its answer when a run's step is retried. (`docs/reference/api/llm.md`)
+- [Verify](https://azutoolkit.org/docs/azu/reference/api/verify): Azu::Verify: check the durable runs and the route access rules of an app without running them, the models step of azu verify. (`docs/reference/api/verify.md`)
 - [Testing](https://azutoolkit.org/docs/azu/reference/api/testing): Drive an `Azu::App` in process from a spec: HTTP requests, typed calls, cookies, sessions, CSRF, time and WebSockets, with no socket. (`docs/reference/api/testing.md`)
 - [Simulation](https://azutoolkit.org/docs/azu/reference/api/sim): Azu::Sim: scenarios, invariants, faults, the simulated client, database and job worker, the command line and the MCP tools of a simulation binary. (`docs/reference/api/sim.md`)
 - [Flight Recorder](https://azutoolkit.org/docs/azu/reference/api/flight-recorder): Azu::FlightRecorder: a ring buffer of scrubbed requests and job triggers that is written out as a Replay Bundle when a request fails. (`docs/reference/api/flight-recorder.md`)
@@ -153,5 +155,5 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 
 - [Development setup](https://azutoolkit.org/docs/azu/contributing/setup): How to get a working checkout of Azu, run its specs and checks, and try a change. (`docs/contributing/setup.md`)
 - [Code standards](https://azutoolkit.org/docs/azu/contributing/standards): The conventions used in the Azu source. (`docs/contributing/standards.md`)
-- [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which GitBook block to use for what. (`docs/contributing/docs-style.md`)
+- [Documentation style](https://azutoolkit.org/docs/azu/contributing/docs-style): The rules every page under docs/ follows, and which block to use for what. (`docs/contributing/docs-style.md`)
 - [Development roadmap](https://azutoolkit.org/docs/azu/contributing/roadmap): What is implemented and what is pending in Azu and the rest of the toolkit, and where contributions help most. (`docs/contributing/roadmap.md`)

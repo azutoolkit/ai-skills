@@ -65,7 +65,7 @@ Each page is on the portal at https://azutoolkit.org/docs/joobq/ and in the repo
   - [Pro API](https://azutoolkit.org/docs/joobq/reference/pro-api): The public Crystal API of JoobQ Pro beyond the workflow DSL: the workflow worker and client, schedules, rate limits, batches, unique jobs and metrics. (`docs/reference/pro-api.md`)
   - [Workflow DSL](https://azutoolkit.org/docs/joobq/reference/workflow-dsl): The complete preview authoring surface, with explicit ordering and data references. (`docs/reference/workflow-dsl.md`)
   - [Workflow lifecycle controls](https://azutoolkit.org/docs/joobq/reference/workflow-lifecycle-controls): Use existing lifecycle capabilities through declarative Crystal helpers. (`docs/reference/workflow-lifecycle-controls.md`)
-  - [Azu CLI and terminal dashboard](https://azutoolkit.org/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.62 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard. (`docs/reference/azu-cli-and-terminal.md`)
+  - [Azu CLI and terminal dashboard](https://azutoolkit.org/docs/joobq/reference/azu-cli-and-terminal): The JoobQ commands of Azu CLI 0.1.79 and their options, as `azu <command> --help` prints them, and the keys of the terminal dashboard. (`docs/reference/azu-cli-and-terminal.md`)
 
 ## Explanation
 
