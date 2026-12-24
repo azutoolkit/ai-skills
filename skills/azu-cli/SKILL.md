@@ -50,6 +50,9 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
    change. Fix a `models` error, or exempt it with a written reason (`@[Azu::Verify::Exempt(check, because:)]`).
 9. **Durable runs from the terminal:** `azu runs:list|show|cancel` take `--json`. `runs:cancel` needs `--yes` without a
    terminal (`--dry-run` first). `runs:approve` asks a person `[y/N]`: an agent does not run it.
+10. **Generate before you write.** Policies, model questions, durable runs, MCP tools and the page for people's agents have
+    generators (section 2): they set up the gate, the worker and the specs once. Never print, log or commit an agent's
+    token, and leave `AGENT_TOKEN` in `.env`.
 
 ---
 
@@ -59,10 +62,11 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 | :--- | :--- | :--- |
 | `azu context` | The project from its files: versions, database, models, routes, jobs, env names | `azu context --json` |
 | `azu commands` | Every command with its options, the generator and field types, the exit codes | `azu commands --json` |
-| `azu new <name>` | Create `web`, `api`, or `cli` project (writes `AGENTS.md` and `CLAUDE.md`) | `azu new my_app --type web --db postgresql --yes --json` |
+| `azu new <name>` | Create a `web`, `api`, `cli` or `agentic` project (writes `AGENTS.md` and `CLAUDE.md`) | `azu new my_app --type web --db postgresql --yes --json` |
 | `azu init` | Initialize generator directories in an existing project | `azu init --json` |
 | `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project; `--mcp` adds `.mcp.json` | `azu agents:init --dry-run --json` |
 | `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --json` |
+| `azu g policy\|ai\|run\|mcp_tool\|agents` | What agents and models use: who may do what, a checked model answer, a durable run, an MCP tool, a person's own agents | `azu g mcp_tool SearchPosts query:string --read-only --yes --json` |
 | `azu undo` | Revert the files created by the last `azu generate` | `azu undo --dry-run --json` |
 | `azu verify` | Format, compile, contracts, models, verified, lint and specs in one run, stopping at the first failure | `azu verify --json` |
 | `azu contracts:accept` | Pin the app's promises in `azu.contracts.lock` after a person read the changes | `azu contracts:accept --dry-run --json` |
