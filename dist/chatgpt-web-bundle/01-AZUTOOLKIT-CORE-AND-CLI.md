@@ -316,8 +316,9 @@ Read the installed pages (`lib/azu/docs/reference/api/<page>.md`) for the signat
   - `agents_allowed!` opens a route under `c.auth.agents = :opt_in`.
 
   `Azu::Policy` has `agent?`/`human?`. The OpenAPI operation carries `x-agent-access`.
-- **The gate:** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "app_") { |token, ctx| agent_or_nil }`,
-  put **before** `Handler::Authentication`. It reads no cookie, answers JSON 401/403/429, and limits calls per agent and
+- **The gate:** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/"], prefix: "app_") { |token, ctx| agent_or_nil }`,
+  put **before** `Handler::Authentication`. `"/mcp"` covers that path only, and the MCP server also answers at `/mcp/`:
+  name both. It reads no cookie, answers JSON 401/403/429, and limits calls per agent and
   failed tokens per address. `Azu::Auth::AgentToken.generate(prefix)` makes a token; store `AgentToken.digest(token)`
   only. Specs use `Azu::Testing::Client#as_agent(token)`.
 - **MCP tools** ([MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp), `mcp.md`): `mcp_tool "name", ...` on
@@ -528,6 +529,8 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Broadcast messages](https://azutoolkit.org/docs/azu/how-to/real-time/broadcast-messages): Channels and Spark components exchange messages through topics of `Azu::PubSub`. (`docs/how-to/real-time/broadcast-messages.md`)
 - [Build a live component](https://azutoolkit.org/docs/azu/how-to/real-time/build-live-component): A live component keeps its state on the server. (`docs/how-to/real-time/build-live-component.md`)
 - [Stream server-sent events](https://azutoolkit.org/docs/azu/how-to/real-time/stream-server-sent-events): Push a live feed from an endpoint to the browser with server-sent events, fed by `Azu::PubSub` and resumed after a reconnect. (`docs/how-to/real-time/stream-server-sent-events.md`)
+- [Stream a model's answer](https://azutoolkit.org/docs/azu/how-to/real-time/stream-a-model-answer): Show a model's answer while it is written, with server-sent events or in a Spark component, and stop paying for it when the reader leaves. (`docs/how-to/real-time/stream-a-model-answer.md`)
+- [Let a model use your app](https://azutoolkit.org/docs/azu/how-to/real-time/let-a-model-use-your-app): Let a model use your app's own endpoints for the signed-in person, within limits, and ask the person before a call that cannot be taken back. (`docs/how-to/real-time/let-a-model-use-your-app.md`)
 - [Create models](https://azutoolkit.org/docs/azu/how-to/database/create-models): Create CQL models that map to your database tables. (`docs/how-to/database/create-models.md`)
 - [Run migrations](https://azutoolkit.org/docs/azu/how-to/database/run-migrations): Change the database with CQL migrations; azu db:migrate regenerates the schema file from it. (`docs/how-to/database/run-migrations.md`)
 - [Query data](https://azutoolkit.org/docs/azu/how-to/database/query-data): Query data with CQL models. (`docs/how-to/database/query-data.md`)
@@ -549,6 +552,8 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Deploy with Docker](https://azutoolkit.org/docs/azu/how-to/deployment/deploy-with-docker): Containerize your Azu application and run it with Docker. (`docs/how-to/deployment/deploy-with-docker.md`)
 - [Scale horizontally](https://azutoolkit.org/docs/azu/how-to/deployment/scale-horizontally): Run several Azu processes behind one load balancer: keep shared state out of the process, give every process the same secrets, and let real-time traffic cross processes through Redis. (`docs/how-to/deployment/scale-horizontally.md`)
 - [Shut down gracefully](https://azutoolkit.org/docs/azu/how-to/deployment/graceful-shutdown): See what happens to requests, streams and WebSockets when an Azu app is told to stop, and make a long-lived response cooperate. (`docs/how-to/deployment/graceful-shutdown.md`)
+- [Enable HTTP/2](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2): Serve an Azu application over HTTP/2 on its TLS port. (`docs/how-to/deployment/enable-http2.md`)
+- [Enable HTTP/3](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3): Serve an Azu application over HTTP/3 (QUIC), beside HTTP/1.1 and HTTP/2. Experimental. (`docs/how-to/deployment/enable-http3.md`)
 - [Use feature flags](https://azutoolkit.org/docs/azu/how-to/deployment/use-feature-flags): Ship code behind a flag, turn it on for one account, roll it out by percentage, and remove the flag when it is done. (`docs/how-to/deployment/use-feature-flags.md`)
 
 ## Reference
@@ -569,8 +574,9 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp): Azu::MCP: offer endpoints to AI agents as MCP tools, with the request contract as the tool's input schema and the route's access rules applied to every call. (`docs/reference/api/mcp.md`)
 - [Agents](https://azutoolkit.org/docs/azu/reference/api/agents): Agent identity in Azu: Azu::Auth::Agent, delegated tokens (RFC 8693 act), humans_only! and require_delegation, Handler::AgentGate, agent tokens, and agents in OpenAPI, MCP and audit events. (`docs/reference/api/agents.md`)
 - [Structured input](https://azutoolkit.org/docs/azu/reference/api/structured): Azu::Structured: read a model's JSON output (or any JSON from outside) into a request contract and check it with the contract's validate rules. (`docs/reference/api/structured.md`)
-- [Contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile. (`docs/reference/api/contracts.md`)
+- [Runtime contracts](https://azutoolkit.org/docs/azu/reference/api/contracts): Azu::Contract: state what a method expects and ensures, check it on every call, and pin the text of every promise in a lockfile. (`docs/reference/api/contracts.md`)
 - [Runs](https://azutoolkit.org/docs/azu/reference/api/runs): Azu::Runs: durable work of several steps on JoobQ workflows, with the principal that started it, a person's approval, and who may see it. (`docs/reference/api/runs.md`)
+- [AI](https://azutoolkit.org/docs/azu/reference/api/ai): Azu::AI: ask Claude, OpenAI, Gemini, Grok or a model server of your own, get typed answers checked by a request contract, let the model use your endpoints, and fake the model in specs. (`docs/reference/api/ai.md`)
 - [LLM calls](https://azutoolkit.org/docs/azu/reference/api/llm): Azu::LLM.call: account for each model call by the prompt's digest, tokens, time and outcome, and replay its answer when a run's step is retried. (`docs/reference/api/llm.md`)
 - [Verify](https://azutoolkit.org/docs/azu/reference/api/verify): Azu::Verify: check the durable runs and the route access rules of an app without running them, the models step of azu verify. (`docs/reference/api/verify.md`)
 - [Testing](https://azutoolkit.org/docs/azu/reference/api/testing): Drive an `Azu::App` in process from a spec: HTTP requests, typed calls, cookies, sessions, CSRF, time and WebSockets, with no socket. (`docs/reference/api/testing.md`)
@@ -612,11 +618,11 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Apps, configuration and scope](https://azutoolkit.org/docs/azu/explanation/architecture/apps-and-scope): Why an Azu app is a value, how code finds the configuration of the app serving it, what each app owns and what the process shares, and what a mount is. (`docs/explanation/architecture/apps-and-scope.md`)
 - [Request lifecycle](https://azutoolkit.org/docs/azu/explanation/architecture/request-lifecycle): An HTTP request passes through an Azu application in eight stages, from the socket to the response. (`docs/explanation/architecture/request-lifecycle.md`)
 - [Endpoints](https://azutoolkit.org/docs/azu/explanation/concepts/endpoints): The concept of endpoints in Azu and how they provide a structured approach to handling HTTP requests. (`docs/explanation/concepts/endpoints.md`)
-- [Contracts](https://azutoolkit.org/docs/azu/explanation/concepts/contracts): A contract is a type that states the shape of the data an endpoint takes or returns, so the compiler can check every use of it. (`docs/explanation/concepts/contracts.md`)
+- [Requests, responses and contracts](https://azutoolkit.org/docs/azu/explanation/concepts/contracts): What Azu means by request, response and contract: a request and a response are structs, and the two an endpoint names are its contract. (`docs/explanation/concepts/contracts.md`)
 - [Middleware](https://azutoolkit.org/docs/azu/explanation/concepts/middleware): Azu's middleware, called handlers, and how they enable cross-cutting concerns. (`docs/explanation/concepts/middleware.md`)
 - [Real-time](https://azutoolkit.org/docs/azu/explanation/concepts/real-time): How Azu does real-time communication: WebSocket channels for your own message protocol, the PubSub bus that connects them, and Spark live components for server-rendered UI. (`docs/explanation/concepts/real-time.md`)
 - [Components](https://azutoolkit.org/docs/azu/explanation/concepts/components): The ideas behind Azu's components. (`docs/explanation/concepts/components.md`)
-- [Spark live views](https://azutoolkit.org/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, in the spirit of Phoenix LiveView. (`docs/explanation/spark-live-views.md`)
+- [Spark live views](https://azutoolkit.org/docs/azu/explanation/spark-live-views): Spark keeps server-rendered components in sync with the browser over a WebSocket, and sends back only the HTML that changed. (`docs/explanation/spark-live-views.md`)
 - [Deterministic simulation](https://azutoolkit.org/docs/azu/explanation/simulation): How Azu Sim runs a whole app inside seeded, single-threaded universes, what it virtualizes, and where its limits are. (`docs/explanation/simulation.md`)
 - [Type safety](https://azutoolkit.org/docs/azu/explanation/architecture/type-safety): Azu uses Crystal's type system so that the shape of every request, response and endpoint is checked when the application compiles. (`docs/explanation/architecture/type-safety.md`)
 - [Performance design](https://azutoolkit.org/docs/azu/explanation/architecture/performance-design): What Azu does to keep the work per request small, what it does not do, and how to measure your own application. (`docs/explanation/architecture/performance-design.md`)
@@ -865,6 +871,9 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
    change. Fix a `models` error, or exempt it with a written reason (`@[Azu::Verify::Exempt(check, because:)]`).
 9. **Durable runs from the terminal:** `azu runs:list|show|cancel` take `--json`. `runs:cancel` needs `--yes` without a
    terminal (`--dry-run` first). `runs:approve` asks a person `[y/N]`: an agent does not run it.
+10. **Generate before you write.** Policies, model questions, durable runs, MCP tools and the page for people's agents have
+    generators (section 2): they set up the gate, the worker and the specs once. Never print, log or commit an agent's
+    token, and leave `AGENT_TOKEN` in `.env`.
 
 ---
 
@@ -874,10 +883,11 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 | :--- | :--- | :--- |
 | `azu context` | The project from its files: versions, database, models, routes, jobs, env names | `azu context --json` |
 | `azu commands` | Every command with its options, the generator and field types, the exit codes | `azu commands --json` |
-| `azu new <name>` | Create `web`, `api`, or `cli` project (writes `AGENTS.md` and `CLAUDE.md`) | `azu new my_app --type web --db postgresql --yes --json` |
+| `azu new <name>` | Create a `web`, `api`, `cli` or `agentic` project (writes `AGENTS.md` and `CLAUDE.md`) | `azu new my_app --type web --db postgresql --yes --json` |
 | `azu init` | Initialize generator directories in an existing project | `azu init --json` |
 | `azu agents:init` | Write `AGENTS.md` and `CLAUDE.md` into an existing project; `--mcp` adds `.mcp.json` | `azu agents:init --dry-run --json` |
 | `azu generate <type> <name>` (`g`) | Generate model, endpoint, request, service, page, spark, scaffold, etc. | `azu g scaffold post title:string body:text --check --yes --json` |
+| `azu g policy\|ai\|run\|mcp_tool\|agents` | What agents and models use: who may do what, a checked model answer, a durable run, an MCP tool, a person's own agents | `azu g mcp_tool SearchPosts query:string --read-only --yes --json` |
 | `azu undo` | Revert the files created by the last `azu generate` | `azu undo --dry-run --json` |
 | `azu verify` | Format, compile, contracts, models, verified, lint and specs in one run, stopping at the first failure | `azu verify --json` |
 | `azu contracts:accept` | Pin the app's promises in `azu.contracts.lock` after a person read the changes | `azu contracts:accept --dry-run --json` |
@@ -907,11 +917,13 @@ The `azu` CLI scaffolds projects, generates contract-aligned layers (models, mig
 azu new blog --type web --db sqlite --yes --json
 azu new shop --api --db postgresql --docker --yes --json
 azu new tool --type cli --yes --json
+azu new support --type agentic --yes --json
 ```
 
 | Flag | Values / Default | Notes |
 | :--- | :--- | :--- |
-| `--type TYPE` | `web` (default), `api`, `cli` | `--api` is shorthand for `--type api`. `cli` has no server/DB/jobs/Docker |
+| `--type TYPE` | `web` (default), `api`, `cli`, `agentic` | `--api` is shorthand for `--type api`. `cli` has no server/DB/jobs/Docker. `agentic` (CLI 0.4.0) is a web app AI agents use for the people who sign in; see below |
+| `--example` / `--no-example` | `on` (default) | `agentic`: the refunds example. `--no-example` leaves it out |
 | `--db DATABASE` | `sqlite` (default), `postgresql` (`postgres`/`pg`), `mysql` | Start PostgreSQL/MySQL before running `azu db:setup` |
 | `--test TEST` | `spec` (default), `minitest` | Test framework |
 | `--docker` / `--no-docker` | `off` (default) | Generates `Dockerfile` and `.dockerignore` (`web` and `api` only) |
@@ -922,6 +934,12 @@ azu new tool --type cli --yes --json
 | `--json` | `off` | One JSON document on stdout (implies the defaults, like `--yes`) |
 | `--no-agents` | `off` | Skip `AGENTS.md` and `CLAUDE.md` (written by default) |
 | `--ui MODE` | `rich`, `plain`, `json` | `json` is an NDJSON progress stream; also controlled by `AZU_UI`, `NO_COLOR`, `CI` |
+
+### The `agentic` project type
+Sign-in, a page where a person adds and revokes their AI agents (`/account/agents`), an MCP server at `/mcp`, durable
+runs, and a working example: an agent asks for a refund, a model assesses it, the agent's person approves, a run issues it.
+It needs Redis and a second process, `azu jobs:worker`. In production the example does not boot without `AI_API_KEY`.
+`--no-joobq`, `--test minitest` and the Inertia frontends are refused.
 
 ### `.env` Loading Precedence
 Loaded before every command except `new`, `init`, `help`, `version`, and `completion` (highest priority first):
@@ -956,11 +974,31 @@ Every generator accepts `--dry-run` (preview files/diffs without writing), `--ch
 | `mailer` | `azu g mailer User welcome password_reset` | `Azu::Mailer` with a method and Jinja templates per email, `src/initializers/mail.cr` (needs `azu/mail`, azu 1.6+) |
 | `feature` | `azu g feature new_checkout --percentage 10` | A flag defined in `src/initializers/features.cr` (needs `azu/features`, azu 1.6+) |
 | `job` | `azu g job EmailNotification user_id:int32 template:string` | A typed `JoobQ::Job` struct |
+| `policy` | `azu g policy Post update destroy --owner user_id` | `src/policies/post_policy.cr` + spec: one question per name (`update?`). Every answer is no until its rule is written; `--owner` says yes to the person whose id is in that column |
+| `ai` | `azu g ai TicketTriage severity:int32 summary:string` | `src/ai/ticket_triage.cr`: a question to a language model with a typed, checked answer; a spec that needs no key; `src/initializers/ai.cr` once |
+| `run` | `azu g run Refund prepare confirm:approval issue` | `src/runs/refund_run.cr` + spec: a durable run; `name:approval` waits for a person; the runs worker in `src/worker.cr` once |
+| `mcp_tool` | `azu g mcp_tool SearchPosts query:string --read-only` | An endpoint agents call as an MCP tool, with request, response and spec; the first one adds `/mcp`, the gate and one `AGENT_TOKEN` in `.env` |
+| `agents` | `azu g agents` (no name) | `/account/agents`: people add and revoke their own agents, each with a token of its own; the `agents` table keeps digests only. Then `azu db:migrate` |
 | `joobq` | `azu g joobq [--redis URL] [--queue NAME] [--workers N]` | JoobQ setup: initializer, configuration, worker |
 
 ### Spark Generator Constraints (`azu g spark` & `--spark`)
 - Supported field types for `spark` / `--spark` are **required scalars**: `string`, `text`, `email`, `url`, `int32`/`integer`, `int64`, `float32`, `float64`/`float`, and `bool`/`boolean`.
 - Nullable fields, dates, JSON, UUID, and relationships are rejected by `--spark`; generate a standard scaffold first and adapt the live component explicitly for complex types.
+
+### Generators for Agents and Models (CLI 0.3.0; `agents` 0.4.0)
+A refused generator writes nothing and says what to do first:
+- `ai`, `run`, `mcp_tool`, `agents` and `--type agentic` need azu 1.25 or later (`version: ">= 1.25.0, < 2.0"`, then
+  `shards update azu`); `run` also needs joobq 0.9 and the project's JoobQ setup (`azu g joobq`).
+- `policy` needs a model of that name in `src/models/`. `--owner` must name one of its columns.
+- `agents` is for a `web` project with sign-in: run `azu g auth` first.
+- After `azu g agents`, the token of `mcp_tool` (`AGENT_TOKEN`) opens nothing: each person's agent has its own. An edited
+  `src/initializers/agents.cr` is left alone, and the command says what to change.
+
+**Never print, log or commit an agent's token.** `AGENT_TOKEN` stays in the git-ignored `.env`; do not read it back into a
+chat, a spec or `.mcp.json`. The page of `azu g agents` shows a token once, to the person who created the agent. The specs
+use an agent of their own (`spec/support/spec_agent.cr`).
+
+In a project made with 0.3.0 or 0.3.1, check `PATHS` in `src/initializers/agents.cr`: it must hold `"/mcp/"` beside `"/mcp"`.
 
 
 ### Reference (azu-cli/docs-index.md)
@@ -977,8 +1015,9 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 
 ## Getting Started
 
-- [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion. (`docs/getting-started/installation.md`)
+- [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Install the Azu CLI binary or build it from source, keep it up to date, and add shell completion. (`docs/getting-started/installation.md`)
 - [Quickstart](https://azutoolkit.org/docs/cli/getting-started/quickstart): Create, run and extend your first Azu app in about 60 seconds. (`docs/getting-started/quickstart.md`)
+- [An app AI agents use](https://azutoolkit.org/docs/cli/getting-started/agentic-app): Create an app that AI agents use for the people who sign in, and take a refund from an agent's request to a person's approval. (`docs/getting-started/agentic-app.md`)
 - [Project Structure](https://azutoolkit.org/docs/cli/getting-started/project-structure): Where everything lives in a generated Azu project, and the naming scheme the generators follow. (`docs/getting-started/project-structure.md`)
 - [Generated UI and Navigation](https://azutoolkit.org/docs/cli/generators/ui): Build and customize generated daisyUI pages with automatic application navigation. (`docs/generators/ui.md`)
 - [Terminal UI](https://azutoolkit.org/docs/cli/getting-started/terminal-ui): Navigate Azu's development dashboard, inspect live data, and keep your terminal under control. (`docs/getting-started/terminal-ui.md`)
@@ -1006,6 +1045,7 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [azu session:*](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear. (`docs/command-reference/azu-session.md`)
 - [azu openapi:*](https://azutoolkit.org/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export. (`docs/command-reference/azu-openapi.md`)
 - [azu completion](https://azutoolkit.org/docs/cli/command-reference/azu-completion): Print a bash, zsh or fish completion script for azu, with its commands and generator names. (`docs/command-reference/azu-completion.md`)
+- [azu update](https://azutoolkit.org/docs/cli/command-reference/azu-update): Update the Azu CLI in place to its latest release, or to a release you name, without cloning or building it yourself. (`docs/command-reference/azu-update.md`)
 - [Scripts and AI agents](https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes. (`docs/command-reference/scripts-and-agents.md`)
 - [Production Builds](https://azutoolkit.org/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment. (`docs/command-reference/building-for-production.md`)
 
@@ -1029,6 +1069,11 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [Mailer](https://azutoolkit.org/docs/cli/generators/mailer): Generate an Azu::Mailer with one method and a pair of Jinja templates per email. (`docs/generators/mailer.md`)
 - [Feature flag](https://azutoolkit.org/docs/cli/generators/feature): Define a feature flag in the project's features initializer. (`docs/generators/feature.md`)
 - [JoobQ](https://azutoolkit.org/docs/cli/generators/joobq): Set up JoobQ background jobs in an existing project, and generate job classes with typed parameters that a worker runs. (`docs/generators/joobq.md`)
+- [Policy](https://azutoolkit.org/docs/cli/generators/policy): Generate an Azu::Policy that says who may do what with one record, and answers no until you write a rule. (`docs/generators/policy.md`)
+- [MCP tool](https://azutoolkit.org/docs/cli/generators/mcp-tool): Generate an endpoint that AI agents call as an MCP tool, behind a token. (`docs/generators/mcp-tool.md`)
+- [Agents](https://azutoolkit.org/docs/cli/generators/agents): Generate a page where a signed-in person creates and revokes their own AI agents, each with a token of its own. (`docs/generators/agents.md`)
+- [Model question](https://azutoolkit.org/docs/cli/generators/ai): Generate a question to a language model whose answer is checked before your code sees it. (`docs/generators/ai.md`)
+- [Durable run](https://azutoolkit.org/docs/cli/generators/run): Generate a durable run - steps that survive a restart and can wait days for a person to decide. (`docs/generators/run.md`)
 - [API Resource](https://azutoolkit.org/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes. (`docs/generators/api-resource.md`)
 
 ## Advanced

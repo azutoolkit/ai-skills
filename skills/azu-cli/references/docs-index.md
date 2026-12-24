@@ -10,8 +10,9 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 
 ## Getting Started
 
-- [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Build Azu CLI from source, check it, and add shell completion. (`docs/getting-started/installation.md`)
+- [Installation](https://azutoolkit.org/docs/cli/getting-started/installation): Install the Azu CLI binary or build it from source, keep it up to date, and add shell completion. (`docs/getting-started/installation.md`)
 - [Quickstart](https://azutoolkit.org/docs/cli/getting-started/quickstart): Create, run and extend your first Azu app in about 60 seconds. (`docs/getting-started/quickstart.md`)
+- [An app AI agents use](https://azutoolkit.org/docs/cli/getting-started/agentic-app): Create an app that AI agents use for the people who sign in, and take a refund from an agent's request to a person's approval. (`docs/getting-started/agentic-app.md`)
 - [Project Structure](https://azutoolkit.org/docs/cli/getting-started/project-structure): Where everything lives in a generated Azu project, and the naming scheme the generators follow. (`docs/getting-started/project-structure.md`)
 - [Generated UI and Navigation](https://azutoolkit.org/docs/cli/generators/ui): Build and customize generated daisyUI pages with automatic application navigation. (`docs/generators/ui.md`)
 - [Terminal UI](https://azutoolkit.org/docs/cli/getting-started/terminal-ui): Navigate Azu's development dashboard, inspect live data, and keep your terminal under control. (`docs/getting-started/terminal-ui.md`)
@@ -39,6 +40,7 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [azu session:*](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear. (`docs/command-reference/azu-session.md`)
 - [azu openapi:*](https://azutoolkit.org/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export. (`docs/command-reference/azu-openapi.md`)
 - [azu completion](https://azutoolkit.org/docs/cli/command-reference/azu-completion): Print a bash, zsh or fish completion script for azu, with its commands and generator names. (`docs/command-reference/azu-completion.md`)
+- [azu update](https://azutoolkit.org/docs/cli/command-reference/azu-update): Update the Azu CLI in place to its latest release, or to a release you name, without cloning or building it yourself. (`docs/command-reference/azu-update.md`)
 - [Scripts and AI agents](https://azutoolkit.org/docs/cli/command-reference/scripts-and-agents): Drive the Azu CLI from a script, a CI job or an AI agent with azu context, azu commands, the --json option and the exit codes. (`docs/command-reference/scripts-and-agents.md`)
 - [Production Builds](https://azutoolkit.org/docs/cli/command-reference/building-for-production): Compile and package an Azu app for deployment. (`docs/command-reference/building-for-production.md`)
 
@@ -62,6 +64,11 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [Mailer](https://azutoolkit.org/docs/cli/generators/mailer): Generate an Azu::Mailer with one method and a pair of Jinja templates per email. (`docs/generators/mailer.md`)
 - [Feature flag](https://azutoolkit.org/docs/cli/generators/feature): Define a feature flag in the project's features initializer. (`docs/generators/feature.md`)
 - [JoobQ](https://azutoolkit.org/docs/cli/generators/joobq): Set up JoobQ background jobs in an existing project, and generate job classes with typed parameters that a worker runs. (`docs/generators/joobq.md`)
+- [Policy](https://azutoolkit.org/docs/cli/generators/policy): Generate an Azu::Policy that says who may do what with one record, and answers no until you write a rule. (`docs/generators/policy.md`)
+- [MCP tool](https://azutoolkit.org/docs/cli/generators/mcp-tool): Generate an endpoint that AI agents call as an MCP tool, behind a token. (`docs/generators/mcp-tool.md`)
+- [Agents](https://azutoolkit.org/docs/cli/generators/agents): Generate a page where a signed-in person creates and revokes their own AI agents, each with a token of its own. (`docs/generators/agents.md`)
+- [Model question](https://azutoolkit.org/docs/cli/generators/ai): Generate a question to a language model whose answer is checked before your code sees it. (`docs/generators/ai.md`)
+- [Durable run](https://azutoolkit.org/docs/cli/generators/run): Generate a durable run - steps that survive a restart and can wait days for a person to decide. (`docs/generators/run.md`)
 - [API Resource](https://azutoolkit.org/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes. (`docs/generators/api-resource.md`)
 
 ## Advanced

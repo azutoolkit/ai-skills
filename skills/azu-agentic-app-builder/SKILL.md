@@ -11,7 +11,7 @@ metadata:
 
 ## Overview
 
-An agentic app is one whose callers include AI agents. Azu (1.15.0 or later) treats an agent as a principal of its
+An agentic app is one whose callers include AI agents. Azu (1.15.0 or later; the generators need 1.25) treats an agent as a principal of its
 own kind and keeps a person's decisions for people. This skill is the order to build one in. It follows the tutorial
 **Build an agentic app** and its reference app, expense approvals (`playground/agentic_app/` in the azu repository).
 
@@ -31,7 +31,28 @@ version the project uses.
 
 ---
 
-## 1. The Order to Build In
+## 1. Start From What the CLI Generates
+
+With azu CLI 0.4.0 or later (azu 1.25), generate the pieces and write by hand only what they leave open.
+
+- **A new app:** `azu new support --type agentic --yes`. It has sign-in, a page where people add and revoke their agents, the
+  MCP server behind the gate, durable runs with their worker, and one working example (a refund an agent asks for and a
+  person approves). `--no-example` leaves the example out. It needs Redis.
+- **An app that exists,** in this order; each command says what is missing and writes nothing until it is there:
+
+  | Command | Gives you | You write |
+  | --- | --- | --- |
+  | `azu g auth`, then `azu g agents` | Sign-in; each person's agents, with a token of their own | nothing |
+  | `azu g mcp_tool RequestRefund order:string` | The endpoint, its contract and spec, `/mcp` and the gate | the body, the `description`, `require_delegation` |
+  | `azu g policy Refund approve --owner user_id` | Who may do what with a record, no by default | the rules |
+  | `azu g run Refund prepare confirm:approval issue` | The run, its worker and a spec | the steps, their compensations |
+  | `azu g ai RefundAssessment concern:string` | A model question with a checked answer, a spec without a key | the prompt, the rules |
+
+Use `--check --yes --json`, then `azu verify --json`. Never print or commit an agent's token.
+
+---
+
+## 2. The Order to Build In
 
 1. **The domain, behind one lock.** Every change goes through one method that runs under a `Mutex` (`transition`).
    State the promises with `Azu::Contract` (`require "azu/contract"`): `invariant(:pay, :refund, :withdraw) { ... }`.
@@ -41,9 +62,10 @@ version the project uses.
 3. **Who may call.** On every write tool, `require_delegation "scope"`: the agent gets in only when it acts for a
    person who gave it that scope. A decision that belongs to a person is not a tool: `humans_only!` plus a role.
    With `c.auth.agents = :opt_in` a route is closed to agents unless it says `agents_allowed!` or `require_delegation`.
-4. **The gate.** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "app_") { |token, _ctx| ... }` before
+4. **The gate.** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/"], prefix: "app_") { |token, _ctx| ... }` before
    `Handler::Authentication`, then `Azu::MCP::Handler`. Look agents up by `Azu::Auth::AgentToken.digest(token)`: store
-   the digest, never the token. The gate reads no cookie and rate-limits per agent and per unknown token.
+   the digest, never the token. Name `/mcp/` too: the MCP server answers there as well, and `"/mcp"` alone leaves its
+   tool list open. The gate reads no cookie and rate-limits per agent and per unknown token.
 5. **The run.** Work of several steps that must survive a restart, retry, wait for a person or be undone is a durable
    run (`require "azu/runs"`, joobq `~> 0.9`, Redis), never a chain of jobs:
 
@@ -60,15 +82,17 @@ version the project uses.
    `Azu::Runs.start("expense-approval", {id: expense.id}, principal: agent, id: expense.run_id)`. The decision
    endpoint calls `Azu::Runs.approve(run_id, "review", principal: principal!, approve: ..., note: ...)`, which refuses
    every agent and anyone `by:` does not accept.
-6. **The model step.** Inside an activity, ask the model through `Azu::LLM.call(model:, prompt:) { |call| ... }` with
-   the app's own client, and report `call.tokens(in, out)`. The call is recorded by the prompt's SHA-256, never its
-   text, and inside a step its answer is kept by `Runs.memo`: a retried step does not pay for it twice.
+6. **The model step.** With azu 1.25 or later, `require "azu/ai"` and `Azu::AI.ask(Assessment, prompt)` answers an
+   `Azu::Request`, checked by its `validate` rules. With a client of your own, ask through
+   `Azu::LLM.call(model:, prompt:) { |call| ... }` and report `call.tokens(in, out)`. Either way the call is recorded by the
+   prompt's SHA-256, never its text, and inside a step its answer is kept by `Runs.memo`: a retried step does not pay for
+   it twice.
 7. **The live page.** Broadcast each change from the domain's hook (`Azu::PubSub.broadcast`) to a Spark component;
    sign which record it shows into the component's session so a browser cannot subscribe to another.
 
 ---
 
-## 2. The Three Checks Every Agentic App Gets
+## 3. The Three Checks Every Agentic App Gets
 
 1. **The contract's edges.** `require "azu/contract/check"`, then
    `Azu::Contract.check(agent_client, SubmitRequest, "POST", "/api/expenses", seed: 11, count: 30)`. An accepted
@@ -86,7 +110,7 @@ Finish with `azu verify --json` (format, compile, contracts, models, verified, l
 
 ---
 
-## 3. Guardrails
+## 4. Guardrails
 
 - **Agents never decide for people.** Approvals go through `Runs.approve` from an endpoint that authenticated the
   person; the endpoint says `humans_only!`.

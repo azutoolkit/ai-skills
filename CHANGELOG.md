@@ -5,6 +5,9 @@ All notable changes to `azutoolkit/ai-skills` will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- The generators of azu CLI 0.3.0 and 0.4.0: `azu-cli` covers `azu generate policy`, `ai`, `run`, `mcp_tool` and `agents` and
+  `azu new --type agentic`, with when each is refused and how to treat an agent's token. `azu-agentic-app-builder` starts
+  from them, and `azu-workflow-and-jobs-architect` from `azu generate run`.
 - `azu-agentic-app-builder`, the 15th skill: an app that AI agents use safely, in the order of azu's tutorial "Build
   an agentic app". It covers MCP tools behind `Handler::AgentGate`, `require_delegation` and `humans_only!`, and a
   durable run with a person's `approval`, compensations and an `Azu::LLM.call` model step. Then come the three checks:
@@ -26,6 +29,7 @@ All notable changes to `azutoolkit/ai-skills` will be documented in this file.
   includes it.
 
 ### Fixed
+- The gate examples in `azu` and `azu-agentic-app-builder` left `/mcp/` open: they now name it beside `/mcp`.
 - README: the session cookie store is AES-256-CBC with HMAC-SHA256 (not AES-256-GCM), and `rules/AGENTS.md` holds
   9 numbered guardrails, 20 rules in all (not 29).
 - `Session::SecurityReset` does not exist in the session shard: removed from the README and from

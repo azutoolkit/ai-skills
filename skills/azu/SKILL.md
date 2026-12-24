@@ -97,8 +97,9 @@ Read the installed pages (`lib/azu/docs/reference/api/<page>.md`) for the signat
   - `agents_allowed!` opens a route under `c.auth.agents = :opt_in`.
 
   `Azu::Policy` has `agent?`/`human?`. The OpenAPI operation carries `x-agent-access`.
-- **The gate:** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/api/"], prefix: "app_") { |token, ctx| agent_or_nil }`,
-  put **before** `Handler::Authentication`. It reads no cookie, answers JSON 401/403/429, and limits calls per agent and
+- **The gate:** `Azu::Handler::AgentGate.new(paths: ["/mcp", "/mcp/", "/api/"], prefix: "app_") { |token, ctx| agent_or_nil }`,
+  put **before** `Handler::Authentication`. `"/mcp"` covers that path only, and the MCP server also answers at `/mcp/`:
+  name both. It reads no cookie, answers JSON 401/403/429, and limits calls per agent and
   failed tokens per address. `Azu::Auth::AgentToken.generate(prefix)` makes a token; store `AgentToken.digest(token)`
   only. Specs use `Azu::Testing::Client#as_agent(token)`.
 - **MCP tools** ([MCP tools](https://azutoolkit.org/docs/azu/reference/api/mcp), `mcp.md`): `mcp_tool "name", ...` on

@@ -401,6 +401,9 @@ id = Azu::Runs.start("expense-approval", {id: expense.id}, principal: principal!
 Azu::Runs.approve(id, "review", principal: approver, approve: true, note: "receipt checked")
 ```
 
+- **Generate it:** `azu g run Refund prepare confirm:approval issue` (azu CLI 0.3.0, azu 1.25) writes `src/runs/refund_run.cr`
+  with one activity per step, a spec, and the runs worker in `src/worker.cr`. `name:approval` is a step a person
+  decides. Write the steps and their compensations.
 - **Declare once, at load time,** in a file the web process and the worker (`Azu::Runs.worker.start`) both require.
 - **Start with an id of your own:** starting an id that exists does nothing, so a retried request starts one run.
 - **`approval`** waits for `Runs.approve`. A "no", or no answer within `timeout`, fails the run, and later steps
