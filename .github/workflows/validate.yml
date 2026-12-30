@@ -4,9 +4,6 @@ on:
   push:
     branches: [master, main]
   pull_request:
-  # The docs indexes come from the other toolkit repositories, whose changes do not trigger this workflow.
-  schedule:
-    - cron: "17 4 * * *"
   workflow_dispatch:
 
 jobs:

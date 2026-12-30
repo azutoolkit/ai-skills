@@ -99,8 +99,9 @@ bash skills/azutoolkit/scripts/read_docs.sh azu docs/reference/api/mcp.md
 ```
 
 The indexes are regenerated with `python3 scripts/sync_docs.py` (it clones the six repositories, or reads
-`DOCS_SOURCES=<dir>`). CI runs `python3 scripts/sync_docs.py --check` on every push and nightly, and fails when an index
-is out of date.
+`DOCS_SOURCES=<dir>`). The `Sync docs indexes` workflow does that every night and commits what changed to master; it can
+also be started by hand. CI runs `python3 scripts/sync_docs.py --check` on every push and pull request, and fails when an
+index is out of date.
 
 ---
 

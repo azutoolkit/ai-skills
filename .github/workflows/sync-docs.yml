@@ -1,0 +1,57 @@
+name: Sync docs indexes
+
+# The docs indexes come from the other toolkit repositories, whose changes do not trigger a workflow here. Every night
+# this regenerates them, with the ChatGPT bundle built from them, and commits to master what changed.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-docs
+
+jobs:
+  sync:
+    name: Regenerate the docs indexes
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Regenerate the indexes and the ChatGPT bundle
+        run: |
+          python3 scripts/sync_docs.py
+          python3 scripts/build_chatgpt_bundle.py
+
+      # A push made with the workflow's own token starts no other workflow, so what validate.yml checks is checked here,
+      # before the push.
+      - name: Validate the result
+        run: |
+          python3 scripts/validate.py
+          bash scripts/install.sh --target all
+
+      - name: Commit and push what changed
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The docs indexes are up to date."
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Regenerate the docs indexes"
+          git push origin HEAD:master
