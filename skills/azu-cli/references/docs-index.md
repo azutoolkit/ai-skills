@@ -38,7 +38,9 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [azu db:*](https://azutoolkit.org/docs/cli/command-reference/azu-db): Create, migrate, roll back, reset, seed and inspect the database of a CQL project with the db:* commands. (`docs/command-reference/azu-db.md`)
 - [azu jobs:*](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs. (`docs/command-reference/azu-jobs.md`)
 - [azu mail:preview](https://azutoolkit.org/docs/cli/command-reference/azu-mail): List the application's mail previews (azu/mail), or build one in the terminal or to a file. (`docs/command-reference/azu-mail.md`)
+- [azu storage:*](https://azutoolkit.org/docs/cli/command-reference/azu-storage): Add uploaded files to an application (azu/storage), see how many it keeps, and delete the ones no record has. (`docs/command-reference/azu-storage.md`)
 - [azu runs:*](https://azutoolkit.org/docs/cli/command-reference/azu-runs): List, inspect, cancel and approve the application's durable runs (azu/runs) from the terminal. (`docs/command-reference/azu-runs.md`)
+- [azu task](https://azutoolkit.org/docs/cli/command-reference/azu-task): List the tasks of your app and run one from the terminal. (`docs/command-reference/azu-task.md`)
 - [azu native:build](https://azutoolkit.org/docs/cli/command-reference/azu-native-build): Build the installer of a desktop app with azu native:build, sign it, and choose which files it makes. (`docs/command-reference/azu-native-build.md`)
 - [azu session:*](https://azutoolkit.org/docs/cli/command-reference/azu-session): Set up typed session storage with azu session:setup (cookie, Redis or memory), and clear Redis sessions with azu session:clear. (`docs/command-reference/azu-session.md`)
 - [azu openapi:*](https://azutoolkit.org/docs/cli/command-reference/azu-openapi): Generate Crystal code from an OpenAPI 3.1 document with openapi:generate, and export the OpenAPI document of your app with openapi:export. (`docs/command-reference/azu-openapi.md`)
@@ -73,11 +75,12 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [Model question](https://azutoolkit.org/docs/cli/generators/ai): Generate a question to a language model whose answer is checked before your code sees it. (`docs/generators/ai.md`)
 - [Durable run](https://azutoolkit.org/docs/cli/generators/run): Generate a durable run - steps that survive a restart and can wait days for a person to decide. (`docs/generators/run.md`)
 - [API Resource](https://azutoolkit.org/docs/cli/generators/api-resource): Generate a complete JSON API resource, with models, a migration, five endpoints, requests, services and response classes. (`docs/generators/api-resource.md`)
+- [TypeScript client](https://azutoolkit.org/docs/cli/generators/client): Generate a TypeScript client of your app, with a typed method per endpoint, from the endpoints it declares. (`docs/generators/client.md`)
 
 ## Advanced
 
 - [Configuration](https://azutoolkit.org/docs/cli/advanced/configuration): How your app is configured (.env files and environment variables) and the few variables the CLI itself reads. (`docs/advanced/configuration.md`)
-- [Custom Tasks](https://azutoolkit.org/docs/cli/advanced/custom-tasks): Add your own tasks to a generated project and run them with bin/tasks. (`docs/advanced/custom-tasks.md`)
+- [Custom Tasks](https://azutoolkit.org/docs/cli/advanced/custom-tasks): Define tasks in src/tasks and run them from the terminal, the dashboard or a server. (`docs/advanced/custom-tasks.md`)
 - [Mission-control architecture](https://azutoolkit.org/docs/cli/architecture/mission-control): How Azu's browser dashboard and terminal workspace share telemetry without sharing a process. (`docs/architecture/mission-control.md`)
 
 ## Help
