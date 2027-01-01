@@ -567,6 +567,7 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Enable HTTP/2](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2): Serve an Azu application over HTTP/2 on its TLS port. (`docs/how-to/deployment/enable-http2.md`)
 - [Enable HTTP/3](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3): Serve an Azu application over HTTP/3 (QUIC), beside HTTP/1.1 and HTTP/2. Experimental. (`docs/how-to/deployment/enable-http3.md`)
 - [Use feature flags](https://azutoolkit.org/docs/azu/how-to/deployment/use-feature-flags): Ship code behind a flag, turn it on for one account, roll it out by percentage, and remove the flag when it is done. (`docs/how-to/deployment/use-feature-flags.md`)
+- [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production) (`docs/how-to/deployment/inspect-production.md`)
 
 ## Reference
 
@@ -624,6 +625,7 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Feature flags](https://azutoolkit.org/docs/azu/reference/api/features): Azu::Features: feature flags with per-scope switches and percentage rollouts, decided by the environment, a memory or Redis store, and the definition. (`docs/reference/api/features.md`)
 - [Tasks](https://azutoolkit.org/docs/azu/reference/api/tasks): Azu::AppTasks - work a person starts by name, from the terminal, the dev dashboard or a server. (`docs/reference/api/tasks.md`)
 - [Dev tools](https://azutoolkit.org/docs/azu/reference/dev/azu-dev): What `require "azu/dev"` adds: the dev dashboard and performance monitor handlers, the metrics they share, the reporters, and the profiler, memory leak detector and benchmark helpers. (`docs/reference/dev/azu-dev.md`)
+- [Remote dashboard](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard) (`docs/reference/dev/remote-dashboard.md`)
 - [Database dashboard](https://azutoolkit.org/docs/azu/reference/database-dashboard): How the dev dashboard's Database tab records every SQL statement an Azu app runs, how to set it up with CQL, and how another ORM can feed it. (`docs/reference/database-dashboard.md`)
 - [CQL API](https://azutoolkit.org/docs/azu/reference/database/cql-api): The CQL ORM as Azu apps use it: schemas, adapters, tables, models, CRUD, associations, callbacks, scopes, transactions and errors. (`docs/reference/database/cql-api.md`)
 - [Query methods](https://azutoolkit.org/docs/azu/reference/database/query-methods): Every CQL model query method: retrieval, filtering, ordering, limits, selection, aggregates, joins, batches, bulk writes, locking and raw SQL. (`docs/reference/database/query-methods.md`)
@@ -1048,7 +1050,8 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [azu init](https://azutoolkit.org/docs/cli/command-reference/azu-init): Prepare an existing Crystal project for the Azu CLI by creating the directories the generators write to. (`docs/command-reference/azu-init.md`)
 - [azu generate](https://azutoolkit.org/docs/cli/command-reference/azu-generate): Generate models, endpoints, requests, pages, services, migrations and whole CRUD scaffolds, previewed on a terminal and undoable with azu undo. (`docs/command-reference/azu-generate.md`)
 - [azu dev](https://azutoolkit.org/docs/cli/command-reference/azu-dev): Run your app in development, rebuilding and restarting it on every source change, with a dashboard for builds, the CLI's commands, a console, requests, SQL, jobs and logs. (`docs/command-reference/azu-dev.md`)
-- [azu connect](https://azutoolkit.org/docs/cli/command-reference/azu-connect): Monitor production from a local read-only HUD using verified SSH and sanitized metric snapshots. (`docs/command-reference/azu-connect.md`)
+- [azu connect](https://azutoolkit.org/docs/cli/command-reference/azu-connect): Look at production from your machine, read-only - the dev dashboard after an approval, or a HUD of metric snapshots. (`docs/command-reference/azu-connect.md`)
+- [azu approve](https://azutoolkit.org/docs/cli/command-reference/azu-approve): Approve, with your SSH key, that somebody looks at the dev dashboard of a production app. (`docs/command-reference/azu-approve.md`)
 - [azu mcp](https://azutoolkit.org/docs/cli/command-reference/azu-mcp): Connect coding assistants to the native Crystal Azu Toolkit MCP server with explicit workspace trust and reviewed changes. (`docs/command-reference/azu-mcp.md`)
 - [azu joobq](https://azutoolkit.org/docs/cli/command-reference/azu-joobq): Inspect JoobQ queues, workflow steps, retries and dead letters from a bounded terminal dashboard. (`docs/command-reference/azu-joobq.md`)
 - [azu serve](https://azutoolkit.org/docs/cli/command-reference/azu-serve): Compile and run the app with azu serve, restarting it when source or template files change. It is the older command beside azu dev. (`docs/command-reference/azu-serve.md`)
@@ -1062,6 +1065,7 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [azu jobs:*](https://azutoolkit.org/docs/cli/command-reference/azu-jobs): Run JoobQ workers and inspect or manage queues using the application's native JoobQ APIs. (`docs/command-reference/azu-jobs.md`)
 - [azu mail:preview](https://azutoolkit.org/docs/cli/command-reference/azu-mail): List the application's mail previews (azu/mail), or build one in the terminal or to a file. (`docs/command-reference/azu-mail.md`)
 - [azu storage:*](https://azutoolkit.org/docs/cli/command-reference/azu-storage): Add uploaded files to an application (azu/storage), see how many it keeps, and delete the ones no record has. (`docs/command-reference/azu-storage.md`)
+- [azu mailbox:*](https://azutoolkit.org/docs/cli/command-reference/azu-mailbox): Take mail in an application (azu/mailbox), see what came and which mailbox took it, try a mail from a file, and delete old ones. (`docs/command-reference/azu-mailbox.md`)
 - [azu runs:*](https://azutoolkit.org/docs/cli/command-reference/azu-runs): List, inspect, cancel and approve the application's durable runs (azu/runs) from the terminal. (`docs/command-reference/azu-runs.md`)
 - [azu task](https://azutoolkit.org/docs/cli/command-reference/azu-task): List the tasks of your app and run one from the terminal. (`docs/command-reference/azu-task.md`)
 - [azu native:build](https://azutoolkit.org/docs/cli/command-reference/azu-native-build): Build the installer of a desktop app with azu native:build, sign it, and choose which files it makes. (`docs/command-reference/azu-native-build.md`)
@@ -1090,6 +1094,7 @@ Each page is on the portal at https://azutoolkit.org/docs/cli/ and in the reposi
 - [Authentication](https://azutoolkit.org/docs/cli/generators/auth): Generate sign up, sign in, sign out and a protected account page for a web app, with an encrypted session cookie and login throttling. (`docs/generators/auth.md`)
 - [Channel](https://azutoolkit.org/docs/cli/generators/channel): Generate an Azu::Channel, a WebSocket endpoint whose clients all receive every message any of them sends. (`docs/generators/channel.md`)
 - [Mailer](https://azutoolkit.org/docs/cli/generators/mailer): Generate an Azu::Mailer with one method and a pair of Jinja templates per email. (`docs/generators/mailer.md`)
+- [Mailbox](https://azutoolkit.org/docs/cli/generators/mailbox): Generate an Azu::Mailbox that processes the mail to an address, with its route and a spec. (`docs/generators/mailbox.md`)
 - [Feature flag](https://azutoolkit.org/docs/cli/generators/feature): Define a feature flag in the project's features initializer. (`docs/generators/feature.md`)
 - [JoobQ](https://azutoolkit.org/docs/cli/generators/joobq): Set up JoobQ background jobs in an existing project, and generate job classes with typed parameters that a worker runs. (`docs/generators/joobq.md`)
 - [Policy](https://azutoolkit.org/docs/cli/generators/policy): Generate an Azu::Policy that says who may do what with one record, and answers no until you write a rule. (`docs/generators/policy.md`)

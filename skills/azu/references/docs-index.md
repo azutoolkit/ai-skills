@@ -96,6 +96,7 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Enable HTTP/2](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http2): Serve an Azu application over HTTP/2 on its TLS port. (`docs/how-to/deployment/enable-http2.md`)
 - [Enable HTTP/3](https://azutoolkit.org/docs/azu/how-to/deployment/enable-http3): Serve an Azu application over HTTP/3 (QUIC), beside HTTP/1.1 and HTTP/2. Experimental. (`docs/how-to/deployment/enable-http3.md`)
 - [Use feature flags](https://azutoolkit.org/docs/azu/how-to/deployment/use-feature-flags): Ship code behind a flag, turn it on for one account, roll it out by percentage, and remove the flag when it is done. (`docs/how-to/deployment/use-feature-flags.md`)
+- [Inspect production from your machine](https://azutoolkit.org/docs/azu/how-to/deployment/inspect-production) (`docs/how-to/deployment/inspect-production.md`)
 
 ## Reference
 
@@ -153,6 +154,7 @@ Each page is on the portal at https://azutoolkit.org/docs/azu/ and in the reposi
 - [Feature flags](https://azutoolkit.org/docs/azu/reference/api/features): Azu::Features: feature flags with per-scope switches and percentage rollouts, decided by the environment, a memory or Redis store, and the definition. (`docs/reference/api/features.md`)
 - [Tasks](https://azutoolkit.org/docs/azu/reference/api/tasks): Azu::AppTasks - work a person starts by name, from the terminal, the dev dashboard or a server. (`docs/reference/api/tasks.md`)
 - [Dev tools](https://azutoolkit.org/docs/azu/reference/dev/azu-dev): What `require "azu/dev"` adds: the dev dashboard and performance monitor handlers, the metrics they share, the reporters, and the profiler, memory leak detector and benchmark helpers. (`docs/reference/dev/azu-dev.md`)
+- [Remote dashboard](https://azutoolkit.org/docs/azu/reference/dev/remote-dashboard) (`docs/reference/dev/remote-dashboard.md`)
 - [Database dashboard](https://azutoolkit.org/docs/azu/reference/database-dashboard): How the dev dashboard's Database tab records every SQL statement an Azu app runs, how to set it up with CQL, and how another ORM can feed it. (`docs/reference/database-dashboard.md`)
 - [CQL API](https://azutoolkit.org/docs/azu/reference/database/cql-api): The CQL ORM as Azu apps use it: schemas, adapters, tables, models, CRUD, associations, callbacks, scopes, transactions and errors. (`docs/reference/database/cql-api.md`)
 - [Query methods](https://azutoolkit.org/docs/azu/reference/database/query-methods): Every CQL model query method: retrieval, filtering, ordering, limits, selection, aggregates, joins, batches, bulk writes, locking and raw SQL. (`docs/reference/database/query-methods.md`)
